@@ -16,6 +16,8 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -r requirements-dev.lock
       - run: python -m pytest -q
+      - name: Run offline quality cases
+        run: python -I -B -X utf8 evals/quality.py
   application:
     runs-on: ubuntu-latest
     steps:

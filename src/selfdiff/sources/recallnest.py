@@ -34,14 +34,16 @@ def parse(filename, text):
     selection = Selection.model_validate(json.loads(text, object_pairs_hook=unique_keys))
     seen, groups = {}, {}
     for row in selection.messages:
-        if row.message_id in seen:
-            if seen[row.message_id] != row:
-                raise ValueError
-            continue
-        seen[row.message_id] = row
         parsed = message(row.message_id, row.role, row.text, row.timestamp)
         if not parsed or not parsed.occurred_at or '\x00' in row.text:
             raise ValueError
+        # Compare the same UTC instant that will be stored. Keep the original text byte-for-byte.
+        canonical = row.model_copy(update={'timestamp': parsed.occurred_at})
+        if row.message_id in seen:
+            if seen[row.message_id] != canonical:
+                raise ValueError
+            continue
+        seen[row.message_id] = canonical
         row.text.encode('utf-8')
         parsed.text = row.text
         parsed.source_version = row.version
