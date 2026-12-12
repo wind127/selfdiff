@@ -1,3 +1,4 @@
+from hashlib import sha256
 import json
 from uuid import uuid4
 
@@ -28,6 +29,25 @@ def selection(*rows):
 
 def preview(*rows):
     return preview_upload('recallnest', 'selected.json', selection(*rows))
+
+
+def test_confirmation_pins_preview_bytes(tmp_path, capsys):
+    source, folder = tmp_path / 'renamed.json', tmp_path / 'data'
+    row = excerpt()
+    original = selection(row)
+    source.write_bytes(original)
+    args = ['import', '--source', 'recallnest', '--path', str(source), '--data-dir', str(folder)]
+    assert main(args) == 0
+    expected = sha256(original).hexdigest()
+    assert json.loads(capsys.readouterr().out)['selection_sha256'] == expected
+    source.write_bytes(selection(dict(row, text='private-change')))
+    pinned = args + ['--confirm', '--expect-sha256', expected]
+    assert main(pinned) == 1
+    result = capsys.readouterr()
+    assert not result.out and 'private-change' not in result.err and not folder.exists()
+    source.write_bytes(original)
+    assert main(pinned) == 0
+    assert json.loads(capsys.readouterr().out)['selection_sha256'] == expected
 
 
 def test_cli_preview_and_explicit_confirmation(tmp_path, capsys):

@@ -20,6 +20,17 @@ def test_unknown_time_excluded_and_empty_period_is_insufficient(db):
     assert get_run(repo,rid)['status'] == 'insufficient'
 
 
+def test_overlapping_periods_rejected_after_timezone_conversion(db):
+    repo, w, _ = prepared(db)
+    a = {'start':'2026-01-01T00:00:00Z', 'end':'2026-02-01T00:00:00Z'}
+    b = {'start':'2026-02-01T07:59:59+08:00', 'end':'2026-03-01T00:00:00Z'}
+    for first, second in [(a,b), (b,a), (a,a)]:
+        with pytest.raises(AppError, match='重叠'):
+            compare_periods(repo, {'workspace_id':w}, first, second, 'test')
+    b['start'] = '2026-02-01T08:00:00+08:00'
+    assert compare_periods(repo, {'workspace_id':w}, a, b, 'test')
+
+
 def test_invalid_periods_rejected(db):
     repo, w, draft = prepared(db)
     with pytest.raises(AppError):

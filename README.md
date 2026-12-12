@@ -77,6 +77,10 @@ python -m selfdiff.cli serve
 
 ## 从 RecallNest 手选摘录到离线复核
 
+预览会给出 `selection_sha256`。可将 RecallNest 或本工具预览的这个值作为 `--expect-sha256 <64位值>` 与 `--confirm` 一起使用。核对的是本次解析的文件字节，改名不影响结果。校验失败时不会初始化资料库。两次命令间文件被修订或格式化后请重新预览。
+
+两个比较时段按 UTC 计算，允许一个时段的结束与另一个时段的开始相同。时段重叠时会在创建分析任务之前停止，避免同一发言同时充当两期材料。
+
 以下功能使用当前源码及重新构建的界面。请在 RecallNest 用 `export-selfdiff` 选取发言。SelfDiff 的“会话资料”中选择“RecallNest 手选摘录 JSON”，核对消息数量与时间范围后确认。此入口不读目录、ZIP 或整库导出。也可以使用 CLI。
 
 ```powershell

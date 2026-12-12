@@ -22,7 +22,10 @@ def _period(period):
 def compare_periods(repo, scope, a, b, theme):
     if len(theme) > 500:
         raise AppError('theme', '比较主题过长。')
-    return create_run(repo, dict(scope, period_a=_period(a), period_b=_period(b), theme=theme), 'comparison')
+    left, right = _period(a), _period(b)
+    if left['start'] < right['end'] and right['start'] < left['end']:
+        raise AppError('period', '两个时期有重叠，同一条发言会重复计入。请选择互不重叠的时段。')
+    return create_run(repo, dict(scope, period_a=left, period_b=right, theme=theme), 'comparison')
 
 
 def save_snapshot(repo, wid, run_id):

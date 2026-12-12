@@ -26,6 +26,7 @@ class ImportPreview:
     preview_id: str = field(default_factory=lambda: uuid.uuid4().hex)
     created_at: float = field(default_factory=time.time)
     path: Path | None = None
+    selection_sha256: str | None = None
 
     @property
     def message_count(self):
@@ -85,7 +86,11 @@ def preview_upload(source, filename, data):
         raise AppError('limit', '单文件超过 50 MiB。')
     try:
         files = _zip_files(source, data) if Path(filename).suffix.lower() == '.zip' else [(filename, data)]
-        return _collect(source, files)
+        preview = _collect(source, files)
+        if source == 'recallnest':
+            # Use the parsed bytes. A second read could see a replacement file.
+            preview.selection_sha256 = sha256(data).hexdigest()
+        return preview
     except (zipfile.BadZipFile, RuntimeError, OSError):
         raise AppError('archive', 'ZIP 无法读取；请使用未加密的标准导出。') from None
 

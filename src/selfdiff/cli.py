@@ -20,6 +20,7 @@ def main(argv=None):
     mode.add_argument('--dry-run', action='store_true')
     mode.add_argument('--confirm', action='store_true', help='确认把 RecallNest 摘录写入资料空间')
     imp.add_argument('--workspace-id')
+    imp.add_argument('--expect-sha256', help='核对 RecallNest 预览中的 selection_sha256')
     args = parser.parse_args(argv)
     try:
         if args.command == 'serve':
@@ -36,11 +37,15 @@ def main(argv=None):
             uvicorn.run(app, host='127.0.0.1', port=args.port, access_log=False)
         else:
             from selfdiff.sources.ingest import preview_path
+            if args.expect_sha256 is not None and args.source != 'recallnest':
+                raise AppError('source', '--expect-sha256 仅用于 RecallNest 单文件摘录。')
             preview = preview_path(args.source, args.path)
+            if args.expect_sha256 is not None and args.expect_sha256 != preview.selection_sha256:
+                raise AppError('selection_changed', '摘录与预览的 SHA-256 不一致，请重新核对文件。')
             if args.dry_run or (args.source == 'recallnest' and not args.confirm):
                 result = preview.public()
                 if args.source == 'recallnest':
-                    result['written'] = False
+                    result.update(written=False, selection_sha256=preview.selection_sha256)
                 print(json.dumps(result, ensure_ascii=False))
                 return 0
             from selfdiff.store.database import Database
@@ -54,7 +59,7 @@ def main(argv=None):
             wid = args.workspace_id or (available[0]['id'] if available else repo.create_workspace('我的资料')['id'])
             result = repo.import_preview(wid, preview)
             if args.source == 'recallnest':
-                result.update(written=True, workspace_id=wid)
+                result.update(written=True, workspace_id=wid, selection_sha256=preview.selection_sha256)
             print(json.dumps(result, ensure_ascii=False))
         return 0
     except AppError as exc:
