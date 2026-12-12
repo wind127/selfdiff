@@ -17,6 +17,8 @@ Windows 可直接用 `.venv\Scripts\python.exe` 替换命令中的 python，无�
 
 ## 自动检查
 
+浏览器测试的合成示例截图默认进入 Playwright 对应的测试输出目录，保留仓库中的文档图片。仅在需要刷新 README 配图时，将环境变量 `SELFDIFF_UPDATE_DEMOS` 设为 `1` 后运行 `npm --prefix web run test:e2e -- visual.spec.ts`。
+
 ```sh
 python -m pytest -q
 npm --prefix web run typecheck

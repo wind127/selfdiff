@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
 from uuid import uuid4
@@ -91,6 +92,34 @@ def test_strict_single_selection_only(tmp_path):
         preview_path('recallnest', tmp_path)
     with pytest.raises(AppError):
         preview_upload('recallnest', 'selection.zip', selection(row))
+
+
+def test_duplicate_instants_across_timezones_preserve_exact_text():
+    original = excerpt(timestamp='2026-02-01T08:00:00+08:00')
+    same = dict(original, timestamp='2026-02-01T00:00:00.000000Z')
+    for pair in [(original, same), (same, original)]:
+        result = preview(*pair)
+        assert result.message_count == 1
+        item, = result.conversations[0].messages
+        assert item.text == original['text']
+        assert item.occurred_at == '2026-02-01T00:00:00+00:00'
+    for changes in [{'text': original['text'].strip()}, {'timestamp': '2026-02-01T00:00:00.000001Z'}]:
+        with pytest.raises(AppError):
+            preview(original, dict(same, **changes))
+
+
+def test_offset_roundtrips_across_leap_day_and_new_year():
+    for instant in (datetime(2024, 2, 29, 23, 59, 59, 999999, tzinfo=timezone.utc),
+                    datetime(2026, 1, 1, tzinfo=timezone.utc)):
+        row = excerpt(timestamp=instant.isoformat())
+        for minutes in range(-720, 841, 15):
+            offset = timezone(timedelta(minutes=minutes))
+            other = dict(row, timestamp=instant.astimezone(offset).isoformat())
+            assert preview(row, other).message_count == 1
+            assert preview(other, row).conversations[0].messages[0].occurred_at == instant.isoformat()
+            later = (instant + timedelta(microseconds=1)).astimezone(offset)
+            with pytest.raises(AppError):
+                preview(row, dict(row, timestamp=later.isoformat()))
 
 
 def test_partial_import_dedup_versions_and_atomic_conflicts(db):
