@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 from selfdiff.analysis.jobs import create_run, get_run
 from selfdiff.sources.common import timestamp
 from selfdiff.errors import AppError
@@ -13,6 +14,8 @@ def challenge(repo, scope, claim):
 
 
 def _period(period):
+    if not isinstance(period, dict) or any(isinstance(period.get(k), bool) for k in ('start', 'end')):
+        raise AppError('period', '时期需要起止时间，不能使用布尔值。')
     start, end = timestamp(period.get('start')), timestamp(period.get('end'))
     if not start or not end or start >= end:
         raise AppError('period', '请选择有效的开始与结束时间，开始须早于结束。')
@@ -25,7 +28,12 @@ def compare_periods(repo, scope, a, b, theme):
     left, right = _period(a), _period(b)
     if left['start'] < right['end'] and right['start'] < left['end']:
         raise AppError('period', '两个时期有重叠，同一条发言会重复计入。请选择互不重叠的时段。')
-    return create_run(repo, dict(scope, period_a=left, period_b=right, theme=theme), 'comparison')
+    a0, a1, b0, b1 = (datetime.fromisoformat(p[key]) for p in (left, right) for key in ('start', 'end'))
+    summary = dict(a_seconds=(a1 - a0).total_seconds(), b_seconds=(b1 - b0).total_seconds(),
+                   gap_seconds=(max(a0, b0) - min(a1, b1)).total_seconds(),
+                   earlier='A' if a0 < b0 else 'B')
+    return create_run(repo, dict(scope, period_a=left, period_b=right, period_summary=summary,
+                                 theme=theme), 'comparison')
 
 
 def save_snapshot(repo, wid, run_id):
