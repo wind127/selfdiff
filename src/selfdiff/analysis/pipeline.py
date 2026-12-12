@@ -92,7 +92,6 @@ def execute_run(repo, rid, provider):
         c.execute("UPDATE analysis_runs SET status='running' WHERE id=? AND status='queued'", (rid,))
     try:
         scope = run['scope']
-        material = material_for(repo, scope)
         if run['mode'] == 'comparison':
             a, b = scope['period_a'], scope['period_b']
             left = material_for(repo, dict(scope, start=a['start'], end=a['end']))
@@ -101,10 +100,13 @@ def execute_run(repo, rid, provider):
             if not left or not right:
                 _finish(repo, rid, 'insufficient', {'summary': '两个时期均需有带时间的用户材料。'})
                 return
+        else:
+            material = material_for(repo, scope)
         batches = list(chunks(material))
         with repo.db.transaction() as c:
             c.execute('UPDATE analysis_runs SET total_batches=? WHERE id=?', (len(batches), rid))
-            known = [dict(r) for r in c.execute('SELECT pattern_key,status FROM insights WHERE workspace_id=? AND invalidated=0 LIMIT 100', (run['workspace_id'],))]
+            restricted = run['mode'] == 'comparison' or any(scope.get(key) for key in ('source_ids', 'start', 'end'))
+            known = [] if restricted else [dict(r) for r in c.execute('SELECT pattern_key,status FROM insights WHERE workspace_id=? AND invalidated=0 LIMIT 100', (run['workspace_id'],))]
         if not batches:
             _finish(repo, rid, 'insufficient', {'summary': '所选范围内没有可分析的用户发言。'})
             return

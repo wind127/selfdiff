@@ -65,6 +65,7 @@ python -m selfdiff.cli serve
 
 | 来源 | v0.1 导入方式 | 边界 |
 |---|---|---|
+| RecallNest | 单个 `recallnest.selection.v1` JSON | 保留手选消息的来源、版本和时间，只接受有时间的用户发言 |
 | Codex | 指定 JSONL 文件或目录 | 测试覆盖 session_meta、response_item 文本消息和事件记录；优先使用规范消息轨道 |
 | Claude Code | 指定项目 JSONL | user/assistant/message 与文本块；排除工具结果、元信息和压缩摘要 |
 | WorkBuddy | 指定 JSONL | type:message、role/content 或 message 内嵌结构；未知变体不猜测 |
@@ -73,6 +74,23 @@ python -m selfdiff.cli serve
 | DeepSeek、豆包、千问办公及其他 | 标准 JSON、带 User:/Assistant: 标记的 Markdown/文本 | **通用导入，未实现云端账号全历史扫描** |
 
 原生适配指测试覆盖的格式族，并非各客户端未来版本的兼容保证。没有角色边界的文本不会直接用于个人事实分析。请先用导入预览检查范围。参见[格式示例](docs/import-formats.md)。
+
+## 从 RecallNest 手选摘录到离线复核
+
+以下功能使用当前源码及重新构建的界面。请在 RecallNest 用 `export-selfdiff` 选取发言。SelfDiff 的“会话资料”中选择“RecallNest 手选摘录 JSON”，核对消息数量与时间范围后确认。此入口不读目录、ZIP 或整库导出。也可以使用 CLI。
+
+```powershell
+python -m selfdiff.cli import --source recallnest --path 'D:\Private\selection.json' --data-dir 'D:\Private\SelfDiff'
+python -m selfdiff.cli import --source recallnest --path 'D:\Private\selection.json' --data-dir 'D:\Private\SelfDiff' --confirm
+python -m selfdiff.cli serve --data-dir 'D:\Private\SelfDiff'
+```
+
+第一条命令只预览，不创建资料库。第二条确认写入，多个个人资料空间请加 `--workspace-id`。这一预览默认值仅适用于 `recallnest` 来源。重复导入相同记录会去重，再次选取部分消息不会移除以往摘录。来源冲突、同版本内容不一致或版本回退会撤销本批导入。更高版本替换当前引用后，旧证据支持的发现无法继续导出。
+
+1. 只想查看原文时，在“会话资料”里查阅即可。分析会把符合范围的发言发给配置的模型。要隔离本次材料，建议使用独立数据目录，尤其是在同一来源下有多批摘录时。
+2. 在“时间比较”选择分析来源“RecallNest 手选摘录 JSON”，指定两个都有发言的时期。日期按 UTC 计算，包含开始日、排除结束日。更改来源或时期需重新确认。选择“全部来源”会纳入其他来源。
+3. 到“个人档案”打开对应发现，核对证据并改写为 400 字以内的单行摘要。选择“符合”，保存后点击“下载待复核 JSON”。要求证据全部来自现行 RecallNest 摘录，支持证据须被识别为本人自述。不能直接沿用预填的模型描述。导出前请去掉个人信息，检测只能拦截部分常见敏感格式。
+4. 下载的 `selfdiff.memory-review.v1` 文件含本次修订、确认状态与来源索引，保留支持、反例和情境关系。不会附带引用原文、修订理由、模型分析或整库内容。用 codex-memory-kit 的 `preview-selfdiff` 在本机复核。文件为明文快照，日后撤回修订或更新来源不会收回已下载的副本。
 
 ## 数据与分析边界
 

@@ -2,12 +2,15 @@ import json
 import re
 from pathlib import Path
 from selfdiff.models import ConversationInput, ParseResult
+from selfdiff.errors import AppError
 from .common import message
 
 
 def parse(filename, text):
     if Path(filename).suffix.lower() in ('.json', '.jsonl'):
         data = json.loads(text)
+        if isinstance(data, dict) and str(data.get('format', '')).startswith('recallnest.selection.'):
+            raise AppError('source', '请改选“RecallNest 手选摘录 JSON”，以保留消息来源与版本。')
         items = data.get('conversations', [data]) if isinstance(data, dict) else data
     else:
         chunks = re.split(r'(?m)^\s*(?:#{1,3}\s*)?(User|Assistant|用户|助手):\s*', text)

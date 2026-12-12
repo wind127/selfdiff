@@ -79,6 +79,8 @@ def _zip_files(source, data):
 
 
 def preview_upload(source, filename, data):
+    if source == 'recallnest' and Path(filename).suffix.lower() != '.json':
+        raise AppError('format', '请选择单个 RecallNest 摘录 JSON 文件。')
     if len(data) > MAX_FILE:
         raise AppError('limit', '单文件超过 50 MiB。')
     try:
@@ -94,6 +96,8 @@ def preview_path(source, path):
         if _linked(path):
             raise AppError('path', '请选择实际文件或目录，不使用链接。')
         root = path.resolve(strict=True)
+        if source == 'recallnest' and (not root.is_file() or root.suffix.lower() != '.json'):
+            raise AppError('path', '请选择单个 RecallNest 摘录 JSON 文件。')
         if root.is_file():
             if root.stat().st_size > MAX_FILE:
                 raise AppError('limit', '单文件超过 50 MiB。')
