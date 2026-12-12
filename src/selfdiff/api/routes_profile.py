@@ -4,7 +4,7 @@ from pydantic import Field
 from selfdiff.models import StrictModel
 from selfdiff.insights import list_insights, revise_insight
 from selfdiff.comparison import save_snapshot, list_snapshots
-from selfdiff.exports import export_profile, export_share_card
+from selfdiff.exports import export_profile, export_share_card, export_memory_review
 
 router = APIRouter(prefix='/api')
 
@@ -26,6 +26,12 @@ class ShareBody(StrictModel):
 class SnapshotBody(StrictModel):
     workspace_id: str
     run_id: str
+
+
+class MemoryReviewBody(StrictModel):
+    workspace_id: str
+    insight_id: str = Field(pattern=r'^[0-9a-f]{32}$')
+    expected_revision: int = Field(strict=True, ge=1, le=2147483647)
 
 
 @router.get('/insights')
@@ -57,3 +63,8 @@ def export(request: Request, workspace_id: str, format: str = 'json'):
 @router.post('/exports/share')
 def share(request: Request, body: ShareBody):
     return Response(export_share_card(request.app.state.repo, body.workspace_id, body.insight_ids, body.text), media_type='text/html', headers={'Content-Disposition': 'attachment; filename="selfdiff-card.html"'})
+
+
+@router.post('/exports/memory-review')
+def memory_review(request: Request, body: MemoryReviewBody):
+    return export_memory_review(request.app.state.repo, body.workspace_id, body.insight_id, body.expected_revision)

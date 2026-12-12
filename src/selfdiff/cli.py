@@ -16,7 +16,9 @@ def main(argv=None):
     imp.add_argument('--source', required=True)
     imp.add_argument('--path', type=Path, required=True)
     imp.add_argument('--data-dir', type=Path, default=Path.home()/'.selfdiff')
-    imp.add_argument('--dry-run', action='store_true')
+    mode = imp.add_mutually_exclusive_group()
+    mode.add_argument('--dry-run', action='store_true')
+    mode.add_argument('--confirm', action='store_true', help='确认把 RecallNest 摘录写入资料空间')
     imp.add_argument('--workspace-id')
     args = parser.parse_args(argv)
     try:
@@ -35,8 +37,11 @@ def main(argv=None):
         else:
             from selfdiff.sources.ingest import preview_path
             preview = preview_path(args.source, args.path)
-            if args.dry_run:
-                print(json.dumps(preview.public(), ensure_ascii=False))
+            if args.dry_run or (args.source == 'recallnest' and not args.confirm):
+                result = preview.public()
+                if args.source == 'recallnest':
+                    result['written'] = False
+                print(json.dumps(result, ensure_ascii=False))
                 return 0
             from selfdiff.store.database import Database
             from selfdiff.store.repository import Repository
@@ -44,8 +49,13 @@ def main(argv=None):
             db.initialize()
             repo = Repository(db)
             available = [w for w in repo.workspaces() if not w['demo']]
+            if args.source == 'recallnest' and len(available) > 1 and not args.workspace_id:
+                raise AppError('workspace', '存在多个资料空间，请指定 --workspace-id。')
             wid = args.workspace_id or (available[0]['id'] if available else repo.create_workspace('我的资料')['id'])
-            print(json.dumps(repo.import_preview(wid, preview), ensure_ascii=False))
+            result = repo.import_preview(wid, preview)
+            if args.source == 'recallnest':
+                result.update(written=True, workspace_id=wid)
+            print(json.dumps(result, ensure_ascii=False))
         return 0
     except AppError as exc:
         print(exc.message, file=sys.stderr)

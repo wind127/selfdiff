@@ -14,6 +14,36 @@ def encoded(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 
 
+def import_version(source, message, old, digest):
+    if source != 'recallnest':
+        if old and old['digest'] == digest:
+            return None
+        return old['active_version'] + 1 if old else 1
+    version = message.source_version
+    if version is None or (old and version < old['active_version']):
+        raise AppError('source_version', 'RecallNest 版本缺失或已过期，请重新选取。', 409)
+    if old and version == old['active_version']:
+        if old['digest'] != digest:
+            raise AppError('source_version', '同一 RecallNest 版本的内容或时间冲突。', 409)
+        return None
+    return version
+
+
+def validate_selection_origins(conn, wid, conversations):
+    origins = {message.external_id: item.external_id for item in conversations for message in item.messages}
+    if not origins:
+        return
+    placeholders = ','.join('?' for _ in origins)
+    rows = conn.execute(
+        'SELECT m.external_id AS mid, c.external_id AS cid FROM messages m '
+        'JOIN conversations c ON c.id=m.conversation_id '
+        f'WHERE m.workspace_id=? AND c.source=? AND m.external_id IN ({placeholders})',
+        (wid, 'recallnest', *origins),
+    )
+    if any(origins[row['mid']] != row['cid'] for row in rows):
+        raise AppError('source_conflict', 'RecallNest 消息的来源会话冲突。', 409)
+
+
 class Repository:
     def __init__(self, database):
         self.db = database
@@ -45,30 +75,33 @@ class Repository:
         summary = dict(added_conversations=0, added_messages=0, updated_messages=0, unchanged_messages=0, warnings=preview.warnings)
         with self.db.transaction() as c:
             membership_changed = False
+            if preview.source == 'recallnest':
+                validate_selection_origins(c, wid, preview.conversations)
             for item in preview.conversations:
                 row = c.execute('SELECT id FROM conversations WHERE workspace_id=? AND source=? AND external_id=?', (wid, item.source, item.external_id)).fetchone()
                 cid = row['id'] if row else uid()
                 if not row:
                     c.execute('INSERT INTO conversations(id,workspace_id,source,external_id,title,branch_id) VALUES(?,?,?,?,?,?)', (cid, wid, item.source, item.external_id, item.title, item.branch_id))
                     summary['added_conversations'] += 1
-                previous = {r['external_id'] for r in c.execute('SELECT external_id FROM messages WHERE conversation_id=? AND active=1', (cid,))}
                 if item.complete_snapshot:
+                    previous = {r['external_id'] for r in c.execute('SELECT external_id FROM messages WHERE conversation_id=? AND active=1', (cid,))}
                     membership_changed |= previous != {m.external_id for m in item.messages}
                     c.execute('UPDATE messages SET active=0 WHERE conversation_id=?', (cid,))
                 c.execute('UPDATE conversations SET title=?,branch_id=? WHERE id=?', (item.title, item.branch_id, cid))
                 for m in item.messages:
                     old = c.execute('SELECT m.id,m.active_version,v.digest FROM messages m JOIN message_versions v ON v.message_id=m.id AND v.version=m.active_version WHERE m.conversation_id=? AND m.external_id=?', (cid, m.external_id)).fetchone()
                     digest = sha256(encoded([m.text, m.role, m.content_kind, m.occurred_at]).encode()).hexdigest()
-                    if old and old['digest'] == digest:
+                    version = import_version(item.source, m, old, digest)
+                    if version is None:
                         c.execute('UPDATE messages SET active=1 WHERE id=?', (old['id'],))
                         summary['unchanged_messages'] += 1
                         continue
-                    mid, version = (old['id'], old['active_version']+1) if old else (uid(), 1)
+                    mid = old['id'] if old else uid()
                     if old:
                         c.execute('UPDATE messages SET active=1,active_version=?,role=?,content_kind=?,occurred_at=? WHERE id=?', (version, m.role, m.content_kind, m.occurred_at, mid))
                         summary['updated_messages'] += 1
                     else:
-                        c.execute('INSERT INTO messages(id,workspace_id,conversation_id,external_id,role,content_kind,occurred_at) VALUES(?,?,?,?,?,?,?)', (mid, wid, cid, m.external_id, m.role, m.content_kind, m.occurred_at))
+                        c.execute('INSERT INTO messages(id,workspace_id,conversation_id,external_id,role,content_kind,occurred_at,active_version) VALUES(?,?,?,?,?,?,?,?)', (mid, wid, cid, m.external_id, m.role, m.content_kind, m.occurred_at, version))
                         summary['added_messages'] += 1
                     c.execute('INSERT INTO message_versions(message_id,workspace_id,version,text,digest,role,content_kind,occurred_at) VALUES(?,?,?,?,?,?,?,?)', (mid, wid, version, m.text, digest, m.role, m.content_kind, m.occurred_at))
             if summary['added_messages'] or summary['updated_messages'] or membership_changed:

@@ -2,7 +2,7 @@ from typing import Literal
 from datetime import datetime, timezone
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-SourceKind = Literal['normalized', 'codex', 'claude-code', 'workbuddy', 'chatgpt', 'claude-web']
+SourceKind = Literal['normalized', 'codex', 'claude-code', 'workbuddy', 'chatgpt', 'claude-web', 'recallnest']
 Dimension = Literal['goals_values', 'thinking_decisions', 'learning_collaboration', 'action_results', 'interests', 'change']
 
 
@@ -12,6 +12,7 @@ class StrictModel(BaseModel):
 
 class MessageInput(StrictModel):
     external_id: str
+    source_version: int | None = Field(default=None, strict=True, ge=1, le=2147483647)
     role: Literal['user', 'assistant', 'system', 'tool', 'unknown']
     text: str
     occurred_at: str | None = None

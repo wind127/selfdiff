@@ -1,9 +1,9 @@
 import json
 from pydantic import ValidationError
 from selfdiff.errors import AppError
-from . import normalized, codex, claude_code, workbuddy, exports
+from . import normalized, codex, claude_code, workbuddy, exports, recallnest
 
-SOURCES = ['normalized', 'codex', 'claude-code', 'workbuddy', 'chatgpt', 'claude-web']
+SOURCES = ['normalized', 'codex', 'claude-code', 'workbuddy', 'chatgpt', 'claude-web', 'recallnest']
 
 
 def parse_bytes(source, filename, data):
@@ -11,6 +11,8 @@ def parse_bytes(source, filename, data):
         raise AppError('source', '不支持的来源；可转换为标准 JSON 或带角色的文本。')
     try:
         text = data.decode('utf-8-sig')
+        if source == 'recallnest':
+            return recallnest.parse(filename, text)
         if source in ('chatgpt', 'claude-web'):
             return exports.parse(source, filename, text)
         return {'normalized': normalized, 'codex': codex, 'claude-code': claude_code, 'workbuddy': workbuddy}[source].parse(filename, text)
