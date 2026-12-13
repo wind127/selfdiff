@@ -1,18 +1,39 @@
 # SelfDiff · 见己
 
-**Your understanding of yourself deserves a version history.**
+**“I spend so long comparing options that I never start.” Does that hold up across your conversations?**
 
-A local personal research archive built from your AI conversations. Find recurring blockers, conditions that help you succeed, and changes over time. Trace observations to exact quotes, inspect alternative explanations, and correct the conclusions yourself.
+SelfDiff brings your messages from different AI tools into a local archive. Open a finding, check the original quotes, look for counterexamples and revise the conclusion in your own words. You can revisit every version.
 
-[中文说明](README.md) · [Import formats](docs/import-formats.md) · [Privacy](docs/privacy.md)
+[Try the demo](#run) · [Supported inputs](#supported-inputs) · [Privacy](docs/privacy.md) · [中文说明](README.md)
 
-![Entirely synthetic demo](docs/images/demo.png)
+<p align="center">
+  <img src="docs/images/demo-evidence.png" width="370" alt="Two synthetic conversations mention comparing options without starting. Each links to the original message.">
+  <img src="docs/images/demo-revision.png" width="370" alt="The reviewer selects partial agreement and adds that a clear goal makes it possible to start on the same day.">
+</p>
 
-## The idea
+*In this [fictional profile](docs/images/demo.png), the reviewer adds a missing detail. “When the goal is clear, I usually start the same day.” The original quotes stay intact.*
 
-Two conversations mention comparing options without starting. SelfDiff proposes a bounded observation: unclear requirements may turn comparison into a blocker. You add a counterexample: when the goal is clear, you start quickly. Your correction becomes a new version, while the original words remain available.
+## Run
 
-The demo is entirely authored synthetic material. It is stored separately from your own conversations.
+Python 3.10+ is required. The wheel includes the built UI; end users do not need Node.js.
+
+```sh
+python -m pip install https://github.com/wind127/selfdiff/releases/download/v0.1.1/selfdiff-0.1.1-py3-none-any.whl
+python -m selfdiff.cli serve
+```
+
+Open the one-time startup link printed by the command. The server binds only to `127.0.0.1:8765`; data defaults to `~/.selfdiff`. The interface is in Simplified Chinese. Select **体验示例** to load a separate fictional workspace, then **查看依据与反例** to see the evidence. You can revise a finding without a model key or any of your own data.
+
+<details>
+<summary>Install with an AI assistant</summary>
+
+Copy this prompt into a terminal-capable assistant such as Codex or Claude Code:
+
+```text
+Install and launch SelfDiff on this computer (https://github.com/wind127/selfdiff). Follow the latest README for this OS, prepare Python 3.10+ and a dedicated virtual environment, install the latest release wheel, start the local server, and open the synthetic demo. Give me the access URL and restart command.
+```
+
+</details>
 
 ## Features
 
@@ -24,31 +45,15 @@ The demo is entirely authored synthetic material. It is stored separately from y
 - Full JSON/Markdown exports; separate, explicitly reviewed HTML share cards without automatic raw quotes or source links.
 - Single-worker analysis with progress, cancellation, interruption handling and coverage reporting.
 
-## Install with an AI assistant
+## Use your own conversations
 
-Copy this prompt into a terminal-capable assistant such as Codex or Claude Code:
-
-```text
-Install and launch SelfDiff on this computer (https://github.com/wind127/selfdiff). Follow the latest README for this OS, prepare Python 3.10+ and a dedicated virtual environment, install the latest release wheel, start the local server, and open the synthetic demo. Give me the access URL and restart command.
-```
-
-## Run
-
-Python 3.10+ is required. The wheel includes the built UI; end users do not need Node.js.
-
-```sh
-python -m pip install https://github.com/wind127/selfdiff/releases/download/v0.1.1/selfdiff-0.1.1-py3-none-any.whl
-python -m selfdiff.cli serve
-```
-
-Open the one-time startup link printed by the command. The server binds only to `127.0.0.1:8765`; data defaults to `~/.selfdiff`. Choose the synthetic demo to explore without a model key.
-
-For your own data, import and search work offline. Analysis requires your own compatible model endpoint and model name. Supply `SELFDIFF_API_KEY` in the server process environment when needed; the app neither persists nor reads it back to the UI. `SELFDIFF_BASE_URL` and `SELFDIFF_MODEL` are optional environment defaults. HTTPS endpoints and loopback HTTP endpoints are supported. The provider must support `/chat/completions` and JSON-object output.
+Import and search work offline. Analysis requires your own compatible model endpoint and model name. Supply `SELFDIFF_API_KEY` in the server process environment when needed; the app neither persists nor reads it back to the UI. `SELFDIFF_BASE_URL` and `SELFDIFF_MODEL` are optional environment defaults. HTTPS endpoints and loopback HTTP endpoints are supported. The provider must support `/chat/completions` and JSON-object output.
 
 ## Supported inputs
 
 | Source | Tested format family |
 |---|---|
+| RecallNest (current source build) | One `recallnest.selection.v1` file of selected, timestamped user messages |
 | Codex | JSONL session_meta/response_item text messages, or event-only records |
 | Claude Code | JSONL user/assistant messages and text blocks; tool results excluded |
 | WorkBuddy | JSONL type:message with role/content, directly or in message |
