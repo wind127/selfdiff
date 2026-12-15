@@ -1,39 +1,40 @@
 # SelfDiff · 见己
 
-**「我总在比较方案，迟迟不动手。」每次都这样吗？**
+**两次没开工，就能说自己「总在拖延」吗？**
 
-SelfDiff 把你在不同 AI 工具里说过的话放在一起。打开一条发现，看它依据哪几次对话、有没有反例，再把遗漏的条件补回去。每次修订都留有记录。
+如果你习惯在 AI 对话里规划项目、复盘进度，见己可以帮你核实这句话。打开不同会话核对原话，找找反例，给自己的判断补上适用条件。每次修订都有记录。
 
-[免密钥试玩](#立即运行) · [支持的来源](#来源支持范围) · [隐私与数据流](docs/privacy.md) · [English](README.en.md)
+[一键部署](#一键部署-prompt) · [免密钥试玩](#立即运行) · [支持的来源](#来源支持范围) · [隐私](docs/privacy.md) · [English](README.en.md)
 
 <p align="center">
   <img src="docs/images/demo-evidence.png" width="370" alt="两次合成对话都提到反复比较方案，可以点回原话核对">
   <img src="docs/images/demo-revision.png" width="370" alt="选择部分符合，补充条件，目标明确时当天就能动手">
 </p>
 
-*图中是虚构人物的[示例档案](docs/images/demo.png)。试着选择「部分符合」，写下「目标明确时，我通常当天就能动手」。旧结论和原话都能回查。*
+> 「需求不清楚时，我会反复比较方案。**目标明确时，我通常当天就能动手。**」
+>
+> 这是[虚构档案](docs/images/demo.png)里本人补充的条件。你也可以改写判断，原话会保留。
+
+## 一键部署 Prompt
+
+复制给能操作本机终端的 AI 助手。只试用合成档案，无需模型密钥。
+
+```text
+在独立虚拟环境安装 https://github.com/wind127/selfdiff 的发布版，用新数据目录在本机启动，验证示例可用并给我重启命令。
+```
 
 ## 立即运行
 
-需要 Python 3.10+。发布 wheel 已包含界面，使用者无需 Node.js。
+使用 Python 3.10+，发布包自带界面，无需 Node.js。建议先在空目录运行 `python -m venv .venv`。Windows PowerShell 用 `.\.venv\Scripts\Activate.ps1` 激活，macOS / Linux 用 `. .venv/bin/activate`。
 
 ```sh
 python -m pip install https://github.com/wind127/selfdiff/releases/download/v0.1.1/selfdiff-0.1.1-py3-none-any.whl
 python -m selfdiff.cli serve
 ```
 
-浏览器会打开带一次性令牌的本机链接。默认监听 `127.0.0.1:8765`，资料保存在 `~/.selfdiff`。点击「体验示例」→「个人档案」→「查看依据与反例」，即可试着改写一条发现并保存。合成示例使用独立资料空间，结论预先写好，无需模型或真实会话。也可使用 `selfdiff serve` 命令启动。
+浏览器会自动打开示例入口。如未打开，请用终端给出的一次性链接。选 **体验示例 → 个人档案 → 查看依据与反例**，试着选「部分符合」并保存一句修订。示例结论已预置，资料空间独立。分析你自己的记录需要[另配模型](#用自己的会话)。
 
-<details>
-<summary>也可以请 AI 助手安装</summary>
-
-复制给具备终端操作能力的 Codex、Claude Code 等 AI 助手：
-
-```text
-请帮我安装并启动 SelfDiff（https://github.com/wind127/selfdiff）。按当前系统和最新 README 准备 Python 3.10+ 和独立虚拟环境，安装最新 Release 的 wheel，启动本机服务并打开合成示例，最后给我访问地址和重启命令。
-```
-
-</details>
+服务默认监听 `127.0.0.1:8765`，资料保存在 `~/.selfdiff`。按 `Ctrl+C` 停止。下次激活同一个环境，运行 `selfdiff serve` 即可。
 
 ## 用原话检验自己的判断
 

@@ -1,39 +1,40 @@
 # SelfDiff · 见己
 
-**“I spend so long comparing options that I never start.” Does that hold up across your conversations?**
+**Two stalled projects. Does that mean you always procrastinate?**
 
-SelfDiff brings your messages from different AI tools into a local archive. Open a finding, check the original quotes, look for counterexamples and revise the conclusion in your own words. You can revisit every version.
+If you plan projects in AI chats, SelfDiff lets you check that belief against your own words. Trace a finding back to the messages, look for exceptions and write a more precise account. Your original quotes and earlier revisions stay available.
 
-[Try the demo](#run) · [Supported inputs](#supported-inputs) · [Privacy](docs/privacy.md) · [中文说明](README.md)
+[One-click setup](#one-click-setup-prompt) · [Try the demo](#run) · [Supported inputs](#supported-inputs) · [Privacy](docs/privacy.md) · [中文说明](README.md)
 
 <p align="center">
   <img src="docs/images/demo-evidence.png" width="370" alt="Two synthetic conversations mention comparing options without starting. Each links to the original message.">
   <img src="docs/images/demo-revision.png" width="370" alt="The reviewer selects partial agreement and adds that a clear goal makes it possible to start on the same day.">
 </p>
 
-*In this [fictional profile](docs/images/demo.png), the reviewer adds a missing detail. “When the goal is clear, I usually start the same day.” The original quotes stay intact.*
+> “When requirements are vague, I keep comparing options. **When the goal is clear, I usually start the same day.**”
+>
+> The person in this [fictional profile](docs/images/demo.png) added that distinction after reviewing the messages.
+
+## One-click setup prompt
+
+Paste into an assistant with local terminal access. The demo needs no model key.
+
+```text
+Install the https://github.com/wind127/selfdiff release in a new venv. Start locally with a fresh data folder, verify the demo and give me the restart command.
+```
 
 ## Run
 
-Python 3.10+ is required. The wheel includes the built UI; end users do not need Node.js.
+Use Python 3.10+. The wheel includes the UI, so you can skip Node.js. In a new folder, create a virtual environment with `python -m venv .venv`. Activate with `.\.venv\Scripts\Activate.ps1` in Windows PowerShell or `. .venv/bin/activate` on macOS and Linux.
 
 ```sh
 python -m pip install https://github.com/wind127/selfdiff/releases/download/v0.1.1/selfdiff-0.1.1-py3-none-any.whl
 python -m selfdiff.cli serve
 ```
 
-Open the one-time startup link printed by the command. The server binds only to `127.0.0.1:8765`; data defaults to `~/.selfdiff`. The interface is in Simplified Chinese. Select **体验示例** to load a separate fictional workspace, then **查看依据与反例** to see the evidence. You can revise a finding without a model key or any of your own data.
+If your browser does not open automatically, use the one-time link in your terminal. In the Chinese UI, choose **体验示例 → 个人档案 → 查看依据与反例** to check the quotes. Choose **部分符合** (partly agree) and save your own revision. The demo uses a separate workspace with prewritten findings. [Analyzing your own chats](#use-your-own-conversations) requires a model.
 
-<details>
-<summary>Install with an AI assistant</summary>
-
-Copy this prompt into a terminal-capable assistant such as Codex or Claude Code:
-
-```text
-Install and launch SelfDiff on this computer (https://github.com/wind127/selfdiff). Follow the latest README for this OS, prepare Python 3.10+ and a dedicated virtual environment, install the latest release wheel, start the local server, and open the synthetic demo. Give me the access URL and restart command.
-```
-
-</details>
+The server listens on `127.0.0.1:8765` and stores data in `~/.selfdiff` by default. Stop with `Ctrl+C`. To restart, activate the same environment and run `selfdiff serve`.
 
 ## Features
 
