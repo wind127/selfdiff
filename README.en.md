@@ -2,9 +2,9 @@
 
 **Two stalled projects. Does that mean you always procrastinate?**
 
-If you plan projects in AI chats, SelfDiff lets you check that belief against your own words. Trace a finding back to the messages, look for exceptions and write a more precise account. Your original quotes and earlier revisions stay available.
+[简体中文](https://github.com/wind127/selfdiff/blob/main/README.zh-CN.md) · [One-click setup](#one-click-setup-prompt) · [Install and run](#run) · [Supported inputs](#supported-inputs) · [Privacy](docs/privacy.md)
 
-[One-click setup](#one-click-setup-prompt) · [Install and run](#run) · [Supported inputs](#supported-inputs) · [Privacy](docs/privacy.md) · [中文说明](README.md)
+If you plan projects in AI chats, SelfDiff lets you check that belief against your own words. Trace a finding back to the messages, look for exceptions and write a more precise account. Your original quotes and earlier revisions stay available.
 
 <p align="center">
   <img src="docs/images/demo-evidence.png" width="370" alt="Two synthetic conversations mention comparing options without starting. Each links to the original message.">
@@ -20,7 +20,7 @@ If you plan projects in AI chats, SelfDiff lets you check that belief against yo
 Paste into an assistant with local terminal access. Import and search run locally. Analysis needs a compatible model.
 
 ```text
-Use “Personal setup” in https://github.com/wind127/selfdiff README.en.md. Ask locally only for missing inputs. Verify my import and approved analysis.
+Use “Personal setup” in https://github.com/wind127/selfdiff README.md. Ask locally only for missing inputs. Verify my import and approved analysis.
 ```
 
 ### Personal setup
