@@ -1,8 +1,10 @@
 # SelfDiff · 见己
 
+[English](README.md) · **简体中文** · [一键部署](#一键部署-prompt) · [安装与启动](#立即运行) · [支持的来源](#来源支持范围) · [隐私](docs/privacy.md)
+
 **两次没开工，就能说自己「总在拖延」吗？**
 
-[English](README.md) · [一键部署](#一键部署-prompt) · [安装与启动](#立即运行) · [支持的来源](#来源支持范围) · [隐私](docs/privacy.md)
+[![本地优先](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square)](#数据与分析边界) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3265bc?style=flat-square)](#立即运行) [![Release v0.1.1](https://img.shields.io/badge/release-v0.1.1-2b7a4b?style=flat-square)](https://github.com/wind127/selfdiff/releases/tag/v0.1.1) [![MIT](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/selfdiff/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/selfdiff/actions/workflows/ci.yml)
 
 如果你习惯在 AI 对话里规划项目、复盘进度，见己可以帮你核实这句话。打开不同会话核对原话，找找反例，给自己的判断补上适用条件。每次修订都有记录。
 
