@@ -1,10 +1,12 @@
 # SelfDiff · 见己
 
+**English** · [简体中文](README.zh-CN.md) · [One-click setup](#one-click-setup-prompt) · [Install and run](#run) · [Supported inputs](#supported-inputs) · [Privacy](docs/privacy.md)
+
 **Two stalled projects. Does that mean you always procrastinate?**
 
-[简体中文](README.zh-CN.md) · [One-click setup](#one-click-setup-prompt) · [Install and run](#run) · [Supported inputs](#supported-inputs) · [Privacy](docs/privacy.md)
+[![Local-first](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square)](#privacy-and-limits) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3265bc?style=flat-square)](#run) [![Release v0.1.1](https://img.shields.io/badge/release-v0.1.1-2b7a4b?style=flat-square)](https://github.com/wind127/selfdiff/releases/tag/v0.1.1) [![MIT](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/selfdiff/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/selfdiff/actions/workflows/ci.yml)
 
-If you plan projects in AI chats, SelfDiff lets you check that belief against your own words. Trace a finding back to the messages, look for exceptions and write a more precise account. Your original quotes and earlier revisions stay available.
+If you plan projects in AI chats, SelfDiff lets you test that belief against your own words. Trace a finding back to the original messages, check counterexamples and write a more precise account—with every quote and earlier revision preserved.
 
 <p align="center">
   <img src="docs/images/demo-evidence.png" width="370" alt="Two synthetic conversations mention comparing options without starting. Each links to the original message.">
@@ -17,7 +19,7 @@ If you plan projects in AI chats, SelfDiff lets you check that belief against yo
 
 ## One-click setup prompt
 
-Paste into an assistant with local terminal access. Import and search run locally. Analysis needs a compatible model.
+Paste into an assistant with local terminal access. Import and search run locally. Analysis requires a compatible model.
 
 ```text
 Use “Personal setup” in https://github.com/wind127/selfdiff README.md. Ask locally only for missing inputs. Verify my import and approved analysis.
@@ -25,65 +27,86 @@ Use “Personal setup” in https://github.com/wind127/selfdiff README.md. Ask l
 
 ### Personal setup
 
-1. [Run the app](#run) in a dedicated environment, reusing the private data folder. Use the wheel for standard inputs. [Build from source](#develop) for handpicked RecallNest selections. Only import [files](#supported-inputs) the user selects. Skip history scans.
-2. Choose **导入我的会话** to preview the messages and dates. Confirm the import, search for an approved phrase and check it after restart. If the input is missing, open the import page and report that selection is pending.
-3. Reuse [model settings](#use-your-own-conversations). Ask locally only for a missing URL, model or required key. Supply secrets in the process environment, outside chat. A connection test can cost money. Analysis sends selected messages to the provider. Obtain permission to test, preview the scope and analyze only approved material.
-4. Report import and analysis status separately, including the storage path and restart command. Check job status and coverage. Inspect citations when findings exist. Flag any missing authorization or settings while keeping local search available.
+1. [Run the app](#run) in a dedicated environment, reusing the private data folder. Use the wheel for standard inputs; [build from source](#develop) for handpicked RecallNest selections. Only import [files](#supported-inputs) the user selects; skip history scans.
+2. Choose **导入我的会话** to preview messages and dates. Confirm the import, search an approved phrase and check it after restart. If no file was provided, open the import page and report that selection is pending.
+3. Reuse [model settings](#use-your-own-conversations). Ask locally only for missing endpoints, models or required keys; supply secrets in the process environment, outside chat. Obtain permission before testing a connection or running analysis.
+4. Report import and analysis status separately, along with the storage path and restart command.
 
 ## Run
 
-Use Python 3.10+. The wheel includes the UI, so you can skip Node.js. In a new folder, create a virtual environment with `python -m venv .venv`. Activate with `.\.venv\Scripts\Activate.ps1` in Windows PowerShell or `. .venv/bin/activate` on macOS and Linux.
+Use Python 3.10+. The wheel bundles the UI, so Node.js is not required. Create and activate a virtual environment first (`.\.venv\Scripts\Activate.ps1` on Windows PowerShell or `. .venv/bin/activate` on macOS/Linux):
 
 ```sh
 python -m pip install https://github.com/wind127/selfdiff/releases/download/v0.1.1/selfdiff-0.1.1-py3-none-any.whl
 python -m selfdiff.cli serve
 ```
 
-When the browser opens, choose **导入我的会话** to import your data. If needed, use the one-time terminal link locally. Each restart creates a new link. Keep it private.
+When the browser opens, choose **导入我的会话** to import your data (or open the one-time terminal link locally—never share it).
 
-**Optional demo.** Choose **体验示例 → 个人档案 → 查看依据与反例** to inspect prewritten findings in a separate fictional workspace. Select **部分符合** (partly agree) to save a revision.
+**Optional demo.** Choose **体验示例 → 个人档案 → 查看依据与反例** to explore prewritten findings in a separate fictional workspace. Select **部分符合** (partly agree) to save a revision.
 
-The server listens on `127.0.0.1:8765` and stores data in `~/.selfdiff` by default. Stop with `Ctrl+C`. To restart, activate the same environment and run `selfdiff serve`.
+The server listens on `127.0.0.1:8765` and stores data in `~/.selfdiff` by default. Stop with `Ctrl+C`; restart with `selfdiff serve`.
 
 ## Features
 
-- Six profile dimensions: goals and values, thinking and decisions, learning and collaboration, action and results, interests, and change. Missing evidence stays missing.
-- Exact quote, role, version and workspace validation. Recurring patterns need at least two independent conversations, not a confidence score.
-- Confirm, partially agree, reject, rewrite, and reopen findings. Preserve your revision history and rejected topic keys.
-- Challenge a self-belief using supporting, opposing and contextual evidence.
-- Compare two date windows, keeping unknown timestamps out of temporal conclusions.
-- Full JSON/Markdown exports; separate, explicitly reviewed HTML share cards without automatic raw quotes or source links.
-- Single-worker analysis with progress, cancellation, interruption handling and coverage reporting.
+- **Six profile dimensions** — goals and values, thinking and decisions, learning and collaboration, action and results, interests, and change. Missing evidence stays blank.
+- **Verified quotes** — validates exact quote, role, version and workspace; recurring patterns require at least two independent conversations instead of an invented confidence score.
+- **Human revision** — confirm, partially agree, reject, rewrite and reopen findings while preserving revision history and rejected topic keys.
+- **Belief check** — test a self-belief against supporting, opposing and contextual evidence.
+- **Period comparison** — compare two UTC date windows (`scope.period_summary` records `a_seconds`, `b_seconds`, `gap_seconds` and `earlier`), rejecting overlapping or incomplete windows and keeping unknown timestamps out of temporal claims.
+- **Controlled exports** — full JSON/Markdown archives, plus explicitly reviewed HTML share cards without automatic raw quotes or source links.
 
 ## Use your own conversations
 
-Import and search work offline. Analysis requires your own compatible model endpoint and model name. Supply `SELFDIFF_API_KEY` in the server process environment when needed; the app neither persists nor reads it back to the UI. `SELFDIFF_BASE_URL` and `SELFDIFF_MODEL` are optional environment defaults. HTTPS endpoints and loopback HTTP endpoints are supported. The provider must support `/chat/completions` and JSON-object output.
+Import and search work offline. Analysis requires an OpenAI-compatible `/chat/completions` endpoint with JSON-object output (HTTPS or loopback HTTP). Pass `SELFDIFF_API_KEY` via the server process environment; SelfDiff never persists or echoes it to the UI.
+
+```powershell
+# Windows PowerShell
+$env:SELFDIFF_API_KEY = "your-provider-key"
+python -m selfdiff.cli serve
+```
+
+```sh
+# macOS / Linux
+export SELFDIFF_API_KEY="your-provider-key"
+python -m selfdiff.cli serve
+```
+
+`SELFDIFF_BASE_URL` and `SELFDIFF_MODEL` are optional defaults. See [model setup](docs/quickstart.md#配置分析模型).
 
 ## Supported inputs
 
 | Source | Tested format family |
-|---|---|
-| RecallNest (current source build) | One `recallnest.selection.v1` file of selected, timestamped user messages |
-| Codex | JSONL session_meta/response_item text messages, or event-only records |
-| Claude Code | JSONL user/assistant messages and text blocks; tool results excluded |
-| WorkBuddy | JSONL type:message with role/content, directly or in message |
-| ChatGPT | Official conversations.json/ZIP, following current_node's selected branch |
-| Claude web | Official conversations.json/ZIP with chat_messages and human/assistant senders |
-| DeepSeek, Doubao, Qwen Office and others | Normalized JSON or explicit User:/Assistant: Markdown/text |
+| --- | --- |
+| RecallNest (source build) | Single `recallnest.selection.v1` JSON of handpicked, timestamped user messages |
+| Codex | JSONL `session_meta`/`response_item` text messages or event-only records |
+| Claude Code | JSONL user/assistant messages and text blocks (tool results excluded) |
+| WorkBuddy | JSONL `type:message` with `role`/`content` |
+| ChatGPT | Official `conversations.json`/ZIP following `current_node` |
+| Claude web | Official `conversations.json`/ZIP with `chat_messages` |
+| DeepSeek, Doubao, Qwen Office & others | Normalized JSON or explicit `User:`/`Assistant:` Markdown/text |
 
-These adapters target fixture-tested format families. There is no browser credential extraction, whole-disk crawl, or native cloud-account history scanner. Unknown formats produce warnings/errors rather than invented support.
+There is no browser credential extraction, whole-disk crawl or cloud-account history scanner. See [import formats](docs/import-formats.md).
+
+## Handpicked RecallNest review flow
+
+With a current source build, you can import a handpicked `recallnest.selection.v1` file (preview first, optionally verify `--expect-sha256` before `--confirm`), compare two UTC periods, confirm a rewritten single-line summary, and export a `selfdiff.memory-review.v1` file for local review in `codex-memory-kit` (`preview-selfdiff`):
+
+```powershell
+python -m selfdiff.cli import --source recallnest --path 'D:\Private\selection.json' --data-dir 'D:\Private\SelfDiff'
+python -m selfdiff.cli import --source recallnest --path 'D:\Private\selection.json' --data-dir 'D:\Private\SelfDiff' --confirm
+python -m selfdiff.cli serve --data-dir 'D:\Private\SelfDiff'
+```
 
 ## Privacy and limits
 
-Data, evidence and revisions remain in local SQLite. Model calls occur only after you start them, sending selected user messages and candidate findings to your configured provider. There is no account, CDN, default telemetry or automatic public sharing.
+Data, evidence and revisions remain in local SQLite. Model calls run only when started by you, sending selected user messages and candidate findings to your configured provider. No account, CDN, telemetry or automatic sharing.
 
-Findings reflect imported material, not your complete real-world identity. They need your review. Assistant-generated output is not proof of your ability or action; quotes, hypotheticals and role-play are not personal facts. Heuristics and models can still misclassify content. No clinical diagnosis or unsupported personality/ability ranking is provided.
-
-Deleting a conversation conservatively clears generated insights, revisions, snapshots and analysis caches in that workspace, preventing indirect remnants. Remaining sources can be reanalyzed. External source files and previously downloaded exports are not deleted.
+Findings reflect imported chats—not your complete real-world identity—and require your review. Assistant output, quotes and role-play do not establish personal facts. Deleting a conversation clears derived insights, revisions, snapshots and analysis caches in that workspace without deleting external files.
 
 ## Develop
 
-Python 3.10+, Node.js 22.12+. Activate a dedicated virtual environment first:
+[Offline evaluation and replay](evals/QUALITY.md) checks selection import and conflict rules on synthetic cases. Requires Python 3.10+ and Node.js 22.12+:
 
 ```sh
 python -m pip install --upgrade pip
@@ -95,6 +118,6 @@ python -m pytest -q
 npm --prefix web run typecheck
 ```
 
-Install Chromium with `npx playwright install chromium` from `web/`, then run `npm run test:e2e`. Browser tests use synthetic conversations and a local fake HTTP model, with a test-only key replacing inherited credentials. They validate the application, not a live provider or psychological inference quality.
+Install Chromium via `npx playwright install chromium` in `web/`, then run `npm run test:e2e` (uses synthetic chats and a local mock HTTP model).
 
-See [development](docs/development.md), [contributing](CONTRIBUTING.md), and [MIT license](LICENSE).
+[Development](docs/development.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
