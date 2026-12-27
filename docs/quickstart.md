@@ -5,19 +5,19 @@
 将这段提示词复制给具备终端操作能力的 AI 助手：
 
 ```text
-请帮我安装并启动 SelfDiff（https://github.com/wind127/selfdiff）。按当前系统和最新 README 准备 Python 3.10+ 和独立虚拟环境，安装最新 Release 的 wheel，启动本机服务并打开合成示例，最后给我访问地址和重启命令。
+请按 https://github.com/wind127/selfdiff 在本机安装并验证示例，保留已有资料，只返回启动状态和重启命令。
 ```
 
 ## 运行发布包
 
-安装 Python 3.10+，从 [v0.1.1 Release](https://github.com/wind127/selfdiff/releases/tag/v0.1.1) 下载 `selfdiff-0.1.1-py3-none-any.whl`，在下载目录执行：
+安装 Python 3.10+，从 [v0.1.2 发布页](https://github.com/wind127/selfdiff/releases/tag/v0.1.2) 下载 `selfdiff-0.1.2-py3-none-any.whl`，激活虚拟环境后在下载目录运行以下命令。
 
 ```sh
-python -m pip install selfdiff-0.1.1-py3-none-any.whl
+python -m pip install selfdiff-0.1.2-py3-none-any.whl
 python -m selfdiff.cli serve
 ```
 
-使用终端打印的完整本机链接。令牌位于 URL fragment，页面交换会话后会清除它。服务重启后旧会话失效，使用新的启动链接。
+仅在本机浏览器使用终端打印的完整链接，不要把它复制到聊天或日志中。链接含有一次性令牌，页面交换会话后会清除它。服务重启后请使用新的启动链接。
 
 “体验示例”创建独立的虚构人物资料空间；“导入我的会话”进入你的真实资料空间。示例不需要模型，不读取你的聊天记录。
 
