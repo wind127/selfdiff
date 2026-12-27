@@ -1,12 +1,10 @@
 # SelfDiff · 见己
 
-**English** · [简体中文](README.zh-CN.md) · [One-click setup](#one-click-setup-prompt) · [Install and run](#run) · [Supported inputs](#supported-inputs) · [Privacy](docs/privacy.md)
+**English** · [简体中文](README.zh-CN.md) · [Quick start](#one-click-setup-prompt) · [Supported inputs](#supported-inputs) · [Privacy](docs/privacy.md)
 
-**Two stalled projects. Does that mean you always procrastinate?**
+**“I always procrastinate.” What about the project you started the same day?**
 
-[![Local-first](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square)](#privacy-and-limits) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3265bc?style=flat-square)](#run) [![Release v0.1.1](https://img.shields.io/badge/release-v0.1.1-2b7a4b?style=flat-square)](https://github.com/wind127/selfdiff/releases/tag/v0.1.1) [![MIT](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/selfdiff/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/selfdiff/actions/workflows/ci.yml)
-
-If you plan projects in AI chats, SelfDiff lets you test that belief against your own words. Trace a finding back to the original messages, check counterexamples and write a more precise account—with every quote and earlier revision preserved.
+If you plan work in AI chats, use SelfDiff to check a pattern against your own words. Read the supporting messages and counterexamples side by side, revise the finding and keep the original quotes.
 
 <p align="center">
   <img src="docs/images/demo-evidence.png" width="370" alt="Two synthetic conversations mention comparing options without starting. Each links to the original message.">
@@ -19,25 +17,18 @@ If you plan projects in AI chats, SelfDiff lets you test that belief against you
 
 ## One-click setup prompt
 
-Paste into an assistant with local terminal access. Import and search run locally. Analysis requires a compatible model.
+Give this to a local coding assistant. Import and search work offline. To analyze your own conversations, you’ll need a compatible model.
 
 ```text
-Use “Personal setup” in https://github.com/wind127/selfdiff README.md. Ask locally only for missing inputs. Verify my import and approved analysis.
+Install https://github.com/wind127/selfdiff locally and verify that the personal workspace opens without importing my chats.
 ```
-
-### Personal setup
-
-1. [Run the app](#run) in a dedicated environment, reusing the private data folder. Use the wheel for standard inputs; [build from source](#develop) for handpicked RecallNest selections. Only import [files](#supported-inputs) the user selects; skip history scans.
-2. Choose **导入我的会话** to preview messages and dates. Confirm the import, search an approved phrase and check it after restart. If no file was provided, open the import page and report that selection is pending.
-3. Reuse [model settings](#use-your-own-conversations). Ask locally only for missing endpoints, models or required keys; supply secrets in the process environment, outside chat. Obtain permission before testing a connection or running analysis.
-4. Report import and analysis status separately, along with the storage path and restart command.
 
 ## Run
 
-Use Python 3.10+. The wheel bundles the UI, so Node.js is not required. Create and activate a virtual environment first (`.\.venv\Scripts\Activate.ps1` on Windows PowerShell or `. .venv/bin/activate` on macOS/Linux):
+Use Python 3.10+. The wheel bundles the UI, so Node.js is not required. In a fresh directory, run `python -m venv .venv` and activate the environment (`.\.venv\Scripts\Activate.ps1` on Windows PowerShell or `. .venv/bin/activate` on macOS/Linux).
 
 ```sh
-python -m pip install https://github.com/wind127/selfdiff/releases/download/v0.1.1/selfdiff-0.1.1-py3-none-any.whl
+python -m pip install https://github.com/wind127/selfdiff/releases/download/v0.1.2/selfdiff-0.1.2-py3-none-any.whl
 python -m selfdiff.cli serve
 ```
 
@@ -46,6 +37,18 @@ When the browser opens, choose **导入我的会话** to import your data (or op
 **Optional demo.** Choose **体验示例 → 个人档案 → 查看依据与反例** to explore prewritten findings in a separate fictional workspace. Select **部分符合** (partly agree) to save a revision.
 
 The server listens on `127.0.0.1:8765` and stores data in `~/.selfdiff` by default. Stop with `Ctrl+C`; restart with `selfdiff serve`.
+
+<details>
+<summary>Import my own conversations and check the analysis</summary>
+
+### Personal setup
+
+1. [Run the app](#run) in a dedicated environment, reusing the private data folder. Use the wheel for standard inputs; [build from source](#develop) for handpicked RecallNest selections. Only import [files](#supported-inputs) the user selects; skip history scans.
+2. Choose **导入我的会话** to preview messages and dates. Confirm the import, search an approved phrase and check it after restart. If no file was provided, open the import page and report that selection is pending.
+3. Reuse [model settings](#use-your-own-conversations). Ask locally only for missing endpoints, models or required keys; supply secrets in the process environment, outside chat. Obtain permission before testing a connection or running analysis.
+4. Report import and analysis status separately, along with the storage path and restart command.
+
+</details>
 
 ## Features
 
@@ -121,3 +124,5 @@ npm --prefix web run typecheck
 Install Chromium via `npx playwright install chromium` in `web/`, then run `npm run test:e2e` (uses synthetic chats and a local mock HTTP model).
 
 [Development](docs/development.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+
+[![Local-first](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square)](#privacy-and-limits) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3265bc?style=flat-square)](#run) [![Release v0.1.2](https://img.shields.io/badge/release-v0.1.2-2b7a4b?style=flat-square)](https://github.com/wind127/selfdiff/releases/tag/v0.1.2) [![MIT](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/selfdiff/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/selfdiff/actions/workflows/ci.yml)

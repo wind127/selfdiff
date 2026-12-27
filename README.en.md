@@ -20,7 +20,7 @@ If you plan projects in AI chats, SelfDiff lets you check that belief against yo
 Paste into an assistant with local terminal access. Import and search run locally. Analysis needs a compatible model.
 
 ```text
-Use “Personal setup” in https://github.com/wind127/selfdiff README.md. Ask locally only for missing inputs. Verify my import and approved analysis.
+Install https://github.com/wind127/selfdiff locally and verify that the personal workspace opens without importing my chats.
 ```
 
 ### Personal setup
@@ -35,7 +35,7 @@ Use “Personal setup” in https://github.com/wind127/selfdiff README.md. Ask l
 Use Python 3.10+. The wheel includes the UI, so you can skip Node.js. In a new folder, create a virtual environment with `python -m venv .venv`. Activate with `.\.venv\Scripts\Activate.ps1` in Windows PowerShell or `. .venv/bin/activate` on macOS and Linux.
 
 ```sh
-python -m pip install https://github.com/wind127/selfdiff/releases/download/v0.1.1/selfdiff-0.1.1-py3-none-any.whl
+python -m pip install https://github.com/wind127/selfdiff/releases/download/v0.1.2/selfdiff-0.1.2-py3-none-any.whl
 python -m selfdiff.cli serve
 ```
 

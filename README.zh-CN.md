@@ -1,12 +1,10 @@
 # SelfDiff · 见己
 
-[English](README.md) · **简体中文** · [一键部署](#一键部署-prompt) · [安装与启动](#立即运行) · [支持的来源](#来源支持范围) · [隐私](docs/privacy.md)
+[English](README.md) · **简体中文** · [一键部署](#一键部署-prompt) · [支持的来源](#来源支持范围) · [隐私](docs/privacy.md)
 
-**两次没开工，就能说自己「总在拖延」吗？**
+**「我总是拖延。」那次当天就开工的项目怎么算？**
 
-[![本地优先](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square)](#数据与分析边界) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3265bc?style=flat-square)](#立即运行) [![Release v0.1.1](https://img.shields.io/badge/release-v0.1.1-2b7a4b?style=flat-square)](https://github.com/wind127/selfdiff/releases/tag/v0.1.1) [![MIT](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/selfdiff/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/selfdiff/actions/workflows/ci.yml)
-
-如果你习惯在 AI 对话里规划项目、复盘进度，见己可以帮你核实这句话。打开不同会话核对原话，找找反例，给自己的判断补上适用条件。每次修订都有记录。
+习惯在 AI 对话里规划工作的人，可以用见己回看自己说过的话。对照支持这个判断的记录和反例，改写结论，保留原话和每一次修订。
 
 <p align="center">
   <img src="docs/images/demo-evidence.png" width="370" alt="两次合成对话都提到反复比较方案，可以点回原话核对">
@@ -19,25 +17,18 @@
 
 ## 一键部署 Prompt
 
-复制给能操作本机终端的 AI 助手。导入和检索在本机完成，分析自己的会话需要兼容模型。
+复制给能使用终端的本机助手。导入和检索可离线完成，分析自己的会话需要兼容模型。
 
 ```text
-按 https://github.com/wind127/selfdiff 的 README.zh-CN.md「个人档案部署」安装，沿用配置，仅缺项时提示本机补齐，验证所选资料和授权的分析。
+请在本机安装 https://github.com/wind127/selfdiff，验证个人工作区能打开，先不导入聊天记录。
 ```
-
-### 个人档案部署
-
-1. 按[立即运行](#立即运行)复用独立环境和私有数据目录。一般使用发布包。需要 RecallNest 手选摘录时，按[源码安装](#开发与验证)构建。只导入本人指定的[记录](#来源支持范围)，不扫描历史目录。
-2. 在「导入我的会话」检查预览和日期，确认后保存。搜索一条获准发言，重启后核对仍能找到。没有指定文件时，打开个人导入页，提示选择并注明尚未导入。
-3. 分析前复用[模型设置](#用自己的会话)，只补缺失的地址、模型名和服务必需的密钥。密钥仅在本机进程环境设置，不发给助手。测试连接可能收费，分析会向所选服务发送范围内的发言。获得授权后测试连接、预览范围，再按确认的范围启动分析。
-4. 分别报告导入和分析状态、资料目录及重启命令。核对分析任务状态和覆盖范围，有发现时打开引用复查。缺配置或授权时注明待完成的步骤，保留可用的本机资料库。
 
 ## 立即运行
 
 使用 Python 3.10+，发布包自带界面，无需 Node.js。建议先在空目录运行 `python -m venv .venv`。Windows PowerShell 用 `.\.venv\Scripts\Activate.ps1` 激活，macOS / Linux 用 `. .venv/bin/activate`。
 
 ```sh
-python -m pip install https://github.com/wind127/selfdiff/releases/download/v0.1.1/selfdiff-0.1.1-py3-none-any.whl
+python -m pip install https://github.com/wind127/selfdiff/releases/download/v0.1.2/selfdiff-0.1.2-py3-none-any.whl
 python -m selfdiff.cli serve
 ```
 
@@ -46,6 +37,18 @@ python -m selfdiff.cli serve
 **可选演示**　选「体验示例」→「个人档案」→「查看依据与反例」，试着选「部分符合」并保存修订。合成示例使用独立空间，结论已预置。
 
 服务默认监听 `127.0.0.1:8765`，资料保存在 `~/.selfdiff`。按 `Ctrl+C` 停止。下次激活同一个环境，运行 `selfdiff serve` 即可。
+
+<details>
+<summary>导入自己的会话并验证分析结果</summary>
+
+### 个人档案部署
+
+1. 按[立即运行](#立即运行)复用独立环境和私有数据目录。一般使用发布包。需要 RecallNest 手选摘录时，按[源码安装](#开发与验证)构建。只导入本人指定的[记录](#来源支持范围)，不扫描历史目录。
+2. 在「导入我的会话」检查预览和日期，确认后保存。搜索一条获准发言，重启后核对仍能找到。没有指定文件时，打开个人导入页，提示选择并注明尚未导入。
+3. 分析前复用[模型设置](#用自己的会话)，只补缺失的地址、模型名和服务必需的密钥。密钥仅在本机进程环境设置，不发给助手。测试连接可能收费，分析会向所选服务发送范围内的发言。获得授权后测试连接、预览范围，再按确认的范围启动分析。
+4. 分别报告导入和分析状态、资料目录及重启命令。核对分析任务状态和覆盖范围，有发现时打开引用复查。缺配置或授权时注明待完成的步骤，保留可用的本机资料库。
+
+</details>
 
 ## 用原话检验自己的判断
 
@@ -149,3 +152,5 @@ npm run test:e2e
 端到端测试使用独立临时资料与本机假 HTTP 模型，不使用你的真实模型密钥或私聊。测试验证应用流程与引用规则，**不等于真实供应商联通或个人分析质量已获验证**。
 
 [开发说明](docs/development.md) · [贡献指南](CONTRIBUTING.md) · [MIT License](LICENSE)
+
+[![本地优先](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square)](#数据与分析边界) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3265bc?style=flat-square)](#立即运行) [![Release v0.1.2](https://img.shields.io/badge/release-v0.1.2-2b7a4b?style=flat-square)](https://github.com/wind127/selfdiff/releases/tag/v0.1.2) [![MIT](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/selfdiff/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/selfdiff/actions/workflows/ci.yml)
