@@ -15,30 +15,33 @@ If you plan work in AI chats, use SelfDiff to check a pattern against your own w
 >
 > The person in this [fictional profile](docs/images/demo.png) added that distinction after reviewing the messages.
 
-## One-click setup prompt
+<a id="one-click-setup-prompt"></a>
+
+## Quick start
 
 **Language support.** The interface and fictional demo use Simplified Chinese. The v0.1.2 wheel below uses Chinese for analysis and export labels. For English output, [build from source](#develop) and choose [English for a new analysis or export](#output-language).
 
-Give this to a local coding assistant. Import and search work offline. To analyze your own conversations, you’ll need a compatible model.
+Paste this into a local coding assistant. The fictional demo needs no model or chat history.
 
 ```text
-Install https://github.com/wind127/selfdiff locally and verify that the personal workspace opens without importing my chats.
+Follow the Quick start at https://github.com/wind127/selfdiff in a fresh local workspace, open the fictional profile and verify that its supporting messages are visible without importing my chats, calling a model or sharing the one-time link.
 ```
 
-## Run
+### Run
 
 Use Python 3.10+. The wheel bundles the UI, so Node.js is not required. In a fresh directory, run `python -m venv .venv` and activate the environment (`.\.venv\Scripts\Activate.ps1` on Windows PowerShell or `. .venv/bin/activate` on macOS/Linux).
 
 ```sh
 python -m pip install https://github.com/wind127/selfdiff/releases/download/v0.1.2/selfdiff-0.1.2-py3-none-any.whl
-python -m selfdiff.cli serve
+python -m selfdiff.cli serve --no-open
 ```
 
-When the browser opens, choose **导入我的会话** to import your data (or open the one-time terminal link locally—never share it).
+Open the one-time link printed in the terminal on this device. Keep it private. Each restart generates a new link.
 
-**Optional demo.** Choose **体验示例 → 个人档案 → 查看依据与反例** to explore prewritten findings in a separate fictional workspace. Select **部分符合** (partly agree) to save a revision.
+- **Try the fictional profile first.** Choose **体验示例 → 个人档案** (Demo → Profile). Look for 12 synthetic conversations from 3 sources. Open **查看依据与反例** (Evidence and counterexamples) beneath the finding about comparing options before starting. You can review the original messages, choose **部分符合** (partly agree), add a condition and save. The demo has its own workspace.
+- **Use your own data later.** Choose **导入我的会话** (Import my conversations) in the personal workspace only when you are ready. Import and search work offline. Analyzing your own conversations requires a compatible model.
 
-The server listens on `127.0.0.1:8765` and stores data in `~/.selfdiff` by default. Stop with `Ctrl+C`; restart with `selfdiff serve`.
+The server listens on `127.0.0.1:8765` and stores data in `~/.selfdiff` by default. Stop with `Ctrl+C`. To restart, activate the same environment and run `selfdiff serve --no-open`.
 
 <details>
 <summary>Import my own conversations and check the analysis</summary>
