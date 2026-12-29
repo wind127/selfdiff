@@ -4,7 +4,7 @@
 
 **“I always procrastinate.” What about the project you started the same day?**
 
-If you plan work in AI chats, use SelfDiff to check a pattern against your own words. Read the supporting messages and counterexamples side by side, revise the finding and keep the original quotes.
+If you plan work in AI chats, use your chat history for self-reflection. Read your original messages and counterexamples side by side, then revise your conclusion without losing the quotes behind it.
 
 <p align="center">
   <img src="docs/images/demo-evidence.png" width="370" alt="Two synthetic conversations mention comparing options without starting. Each links to the original message.">
