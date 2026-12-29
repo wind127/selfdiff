@@ -1,7 +1,8 @@
+import {openWorkspace} from './workspace';
 import {test,expect} from 'playwright/test';
 
 test('demo insights have evidence, user revisions and period snapshots',async({page})=>{
-  await page.goto('/#token=e2e-only-token');
+  await openWorkspace(page);
   await page.getByRole('button',{name:'体验示例',exact:true}).click();
   await expect(page.getByRole('heading',{name:'你正在形成怎样的自己'})).toBeVisible();
   await page.getByRole('button',{name:'有时，比较方案占用了动手的时间',exact:true}).click();
@@ -21,7 +22,7 @@ test('demo insights have evidence, user revisions and period snapshots',async({p
 });
 
 test('share card includes only manually selected public text',async({page})=>{
- await page.goto('/#token=e2e-only-token');await page.getByRole('button',{name:'体验示例',exact:true}).click();
+ await openWorkspace(page);await page.getByRole('button',{name:'体验示例',exact:true}).click();
  await page.getByRole('button',{name:'制作分享卡',exact:true}).click();
  const dialog=page.getByRole('dialog');
  await dialog.getByLabel('有时，比较方案占用了动手的时间',{exact:true}).check();

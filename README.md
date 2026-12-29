@@ -1,6 +1,6 @@
 # SelfDiff · 见己
 
-**English** · [简体中文](README.zh-CN.md) · [Quick start](#one-click-setup-prompt) · [Supported inputs](#supported-inputs) · [Privacy](docs/privacy.md)
+**English** · [简体中文](README.zh-CN.md) · [Quick start](#one-click-setup-prompt) · [Supported inputs](#supported-inputs) · [Privacy](docs/privacy.en.md)
 
 **“I always procrastinate.” What about the project you started the same day?**
 
@@ -16,6 +16,8 @@ If you plan work in AI chats, use SelfDiff to check a pattern against your own w
 > The person in this [fictional profile](docs/images/demo.png) added that distinction after reviewing the messages.
 
 ## One-click setup prompt
+
+**Language support.** The interface and fictional demo use Simplified Chinese. The v0.1.2 wheel below uses Chinese for analysis and export labels. For English output, [build from source](#develop) and choose [English for a new analysis or export](#output-language).
 
 Give this to a local coding assistant. Import and search work offline. To analyze your own conversations, you’ll need a compatible model.
 
@@ -43,7 +45,7 @@ The server listens on `127.0.0.1:8765` and stores data in `~/.selfdiff` by defau
 
 ### Personal setup
 
-1. [Run the app](#run) in a dedicated environment, reusing the private data folder. Use the wheel for standard inputs; [build from source](#develop) for handpicked RecallNest selections. Only import [files](#supported-inputs) the user selects; skip history scans.
+1. [Run the app](#run) in a dedicated environment, reusing the private data folder. Use the wheel for standard inputs. [Build from source](#develop) for English output or handpicked RecallNest selections. Only import [files](#supported-inputs) the user selects; skip history scans.
 2. Choose **导入我的会话** to preview messages and dates. Confirm the import, search an approved phrase and check it after restart. If no file was provided, open the import page and report that selection is pending.
 3. Reuse [model settings](#use-your-own-conversations). Ask locally only for missing endpoints, models or required keys; supply secrets in the process environment, outside chat. Obtain permission before testing a connection or running analysis.
 4. Report import and analysis status separately, along with the storage path and restart command.
@@ -59,19 +61,29 @@ The server listens on `127.0.0.1:8765` and stores data in `~/.selfdiff` by defau
 - **Period comparison** — compare two UTC date windows (`scope.period_summary` records `a_seconds`, `b_seconds`, `gap_seconds` and `earlier`), rejecting overlapping or incomplete windows and keeping unknown timestamps out of temporal claims.
 - **Controlled exports** — full JSON/Markdown archives, plus explicitly reviewed HTML share cards without automatic raw quotes or source links.
 
+## Output language
+
+Both controls default to Simplified Chinese. Each applies to the current form.
+
+- In **个人档案** (Profile), expand **选择分析范围** (Select scope) and choose **English** under **分析语言 / Analysis language**. The same control appears in **判断对照** (Belief check) and **时间比较** (Period comparison). The model receives the language request for both extraction and review. Results depend on the provider. Check the scope before starting a paid request.
+- At the bottom of **个人档案**, select **English** under **导出语言 / Export language** for Markdown headings and HTML share card labels. Export works locally. It leaves your summary, saved findings, revisions, quotations and JSON data in their original form.
+
 ## Use your own conversations
 
 Import and search work offline. Analysis requires an OpenAI-compatible `/chat/completions` endpoint with JSON-object output (HTTPS or loopback HTTP). Pass `SELFDIFF_API_KEY` via the server process environment; SelfDiff never persists or echoes it to the UI.
 
 ```powershell
 # Windows PowerShell
-$env:SELFDIFF_API_KEY = "your-provider-key"
+$secureKey = Read-Host 'API key' -AsSecureString
+Set-Item Env:SELFDIFF_API_KEY ([pscredential]::new('selfdiff', $secureKey).GetNetworkCredential().Password)
 python -m selfdiff.cli serve
 ```
 
-```sh
-# macOS / Linux
-export SELFDIFF_API_KEY="your-provider-key"
+```bash
+# Bash (macOS / Linux)
+read -r -s -p 'API key: ' SELFDIFF_API_KEY
+printf '\n'
+export SELFDIFF_API_KEY
 python -m selfdiff.cli serve
 ```
 
@@ -95,10 +107,13 @@ There is no browser credential extraction, whole-disk crawl or cloud-account his
 
 With a current source build, you can import a handpicked `recallnest.selection.v1` file (preview first, optionally verify `--expect-sha256` before `--confirm`), compare two UTC periods, confirm a rewritten single-line summary, and export a `selfdiff.memory-review.v1` file for local review in `codex-memory-kit` (`preview-selfdiff`):
 
+Save the export as `selection.json` in the current directory. These commands store the workspace in the `SelfDiff` folder under your home directory.
+
 ```powershell
-python -m selfdiff.cli import --source recallnest --path 'D:\Private\selection.json' --data-dir 'D:\Private\SelfDiff'
-python -m selfdiff.cli import --source recallnest --path 'D:\Private\selection.json' --data-dir 'D:\Private\SelfDiff' --confirm
-python -m selfdiff.cli serve --data-dir 'D:\Private\SelfDiff'
+$workspace = Join-Path $HOME SelfDiff
+python -m selfdiff.cli import --source recallnest --path ./selection.json --data-dir $workspace
+python -m selfdiff.cli import --source recallnest --path ./selection.json --data-dir $workspace --confirm
+python -m selfdiff.cli serve --data-dir $workspace
 ```
 
 ## Privacy and limits
@@ -109,14 +124,20 @@ Findings reflect imported chats—not your complete real-world identity—and re
 
 ## Develop
 
-[Offline evaluation and replay](evals/QUALITY.md) checks selection import and conflict rules on synthetic cases. Requires Python 3.10+ and Node.js 22.12+:
+[Offline evaluation and replay](evals/QUALITY.md) checks selection import and conflict rules on synthetic cases. Use Python 3.10+ and Node.js 22.12+. From a local checkout, activate a dedicated virtual environment and run the following commands.
 
 ```sh
 python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.lock
 python -m pip install --no-deps -e .
 npm --prefix web ci
-python scripts/build_release.py
+npm --prefix web run build
+python -m selfdiff.cli serve
+```
+
+Stop the local server with Ctrl+C before running the checks.
+
+```sh
 python -m pytest -q
 npm --prefix web run typecheck
 ```

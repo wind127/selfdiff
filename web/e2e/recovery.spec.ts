@@ -1,6 +1,7 @@
+import {openWorkspace} from './workspace';
 import {test,expect} from 'playwright/test';
 test('an active job remains visible and cancellable after navigation and refresh',async({page})=>{
- await page.goto('/#token=e2e-only-token');await page.getByRole('button',{name:'导入我的会话',exact:true}).click();
+ await openWorkspace(page);await page.getByRole('button',{name:'导入我的会话',exact:true}).click();
  const data={conversations:[{id:'recovery',title:'任务恢复',messages:[{id:'u',role:'user',content:'我喜欢先做小版本。E2E_DELAY'}]}]};
  await page.getByLabel('选择会话文件').setInputFiles({name:'recovery.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
  await page.getByRole('button',{name:'确认导入',exact:true}).click();

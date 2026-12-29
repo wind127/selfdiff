@@ -1171,6 +1171,11 @@ footer {
   margin-left: 16px;
 }
 
+.output-language {
+  max-width: 22rem;
+  margin-block: 12px;
+}
+
 .range-controls {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

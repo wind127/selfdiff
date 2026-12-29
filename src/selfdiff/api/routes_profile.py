@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request
 from fastapi.responses import Response
 from pydantic import Field
-from selfdiff.models import StrictModel
+from selfdiff.models import StrictModel, OutputLanguage
 from selfdiff.insights import list_insights, revise_insight
 from selfdiff.comparison import save_snapshot, list_snapshots
 from selfdiff.exports import export_profile, export_share_card, export_memory_review
@@ -19,6 +19,7 @@ class RevisionBody(StrictModel):
 
 class ShareBody(StrictModel):
     workspace_id: str
+    language: OutputLanguage = 'zh-CN'
     insight_ids: list[str]
     text: str = Field(max_length=4000)
 
@@ -56,13 +57,13 @@ def snapshot(request: Request, body: SnapshotBody):
 
 
 @router.get('/exports')
-def export(request: Request, workspace_id: str, format: str = 'json'):
-    return Response(export_profile(request.app.state.repo, workspace_id, format), media_type='application/json' if format == 'json' else 'text/markdown', headers={'Content-Disposition': f'attachment; filename="selfdiff.{"json" if format == "json" else "md"}"'})
+def export(request: Request, workspace_id: str, format: str = 'json', language: OutputLanguage = 'zh-CN'):
+    return Response(export_profile(request.app.state.repo, workspace_id, format, language), media_type='application/json' if format == 'json' else 'text/markdown', headers={'Content-Disposition': f'attachment; filename="selfdiff.{"json" if format == "json" else "md"}"'})
 
 
 @router.post('/exports/share')
 def share(request: Request, body: ShareBody):
-    return Response(export_share_card(request.app.state.repo, body.workspace_id, body.insight_ids, body.text), media_type='text/html', headers={'Content-Disposition': 'attachment; filename="selfdiff-card.html"'})
+    return Response(export_share_card(request.app.state.repo, body.workspace_id, body.insight_ids, body.text, body.language), media_type='text/html', headers={'Content-Disposition': 'attachment; filename="selfdiff-card.html"'})
 
 
 @router.post('/exports/memory-review')

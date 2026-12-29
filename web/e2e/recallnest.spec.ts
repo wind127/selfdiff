@@ -1,9 +1,10 @@
+import {openWorkspace} from './workspace';
 import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {expect,test} from 'playwright/test';
 
 test('review selected excerpts and download only the current revision',async({page})=>{
-  await page.goto('/#token=e2e-only-token');
+  await openWorkspace(page);
   await page.getByRole('button',{name:'导入我的会话',exact:true}).click();
   await page.getByRole('combobox',{name:'来源',exact:true}).selectOption('recallnest');
   await expect(page.getByText('从本机目录读取')).toHaveCount(0);

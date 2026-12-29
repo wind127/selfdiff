@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 SourceKind = Literal['normalized', 'codex', 'claude-code', 'workbuddy', 'chatgpt', 'claude-web', 'recallnest']
+OutputLanguage = Literal['zh-CN', 'en']
 Dimension = Literal['goals_values', 'thinking_decisions', 'learning_collaboration', 'action_results', 'interests', 'change']
 
 

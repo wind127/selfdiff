@@ -22,6 +22,10 @@ class Handler(BaseHTTPRequestHandler):
                    'kind':'period_change' if comparison else 'success_condition','title':'两个时期的选择需要结合情境' if comparison else '小规模验证让你开始行动',
                    'observation':'这两次自述提到了先做小版本；不能推广到其他经历。','context':'测试资料中的两个项目',
                    'alternatives':['项目难度可能不同。'],'question':'这适用于其他项目吗？','evidence':refs}
+            if 'English' in data['messages'][0]['content']:
+                draft.update(title='Small trials helped you get started', observation='Both projects began with a small trial.',
+                             context='Two synthetic projects', alternatives=['The projects may have differed.'],
+                             question='Would this work on other projects?')
             content={'insights':[draft] if refs else [],'summary':'只比较所选合成资料；未检索到反例。','classification':'uncertain'}
         except (ValueError,KeyError):
             content={'ok':True}

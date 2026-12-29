@@ -1,7 +1,8 @@
+import {openWorkspace} from './workspace';
 import {test,expect} from 'playwright/test';
 
 test('personal data stays separate and imports only after preview',async({page})=>{
-  await page.goto('/#token=e2e-only-token');
+  await openWorkspace(page);
   await page.getByRole('button',{name:'导入我的会话',exact:true}).click();
   await expect(page.getByRole('heading',{name:'把你的会话放在一起'})).toBeVisible();
   const data={conversations:[{id:'test-import',title:'合成测试会话',messages:[{id:'u',role:'user',content:'我喜欢先做小版本。'}]}]};

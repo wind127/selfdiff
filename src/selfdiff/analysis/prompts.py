@@ -11,7 +11,7 @@ kind 为 recurring_blocker/success_condition/self_judgment/period_change/backgro
 每项给出情境、其他解释、反例及待本人确认的问题；未检索到反例只说明当前资料未检索到。
 pattern_key 使用稳定的主题键；已有主题须复用相同键，已驳回主题不得以改名方式重新输出。
 比较时期时区分 viewpoint_change/context_added/model_misunderstanding/source_shift/uncertain；没有明确材料用 uncertain。
-内容用中文，不输出智商、疾病、能力排名或完整现实人格判断。schema:
+不输出智商、疾病、能力排名或完整现实人格判断。schema:
 '''+json.dumps(InsightDraft.model_json_schema(), ensure_ascii=False)
 
 
@@ -20,4 +20,7 @@ def prompt(phase, mode, scope, material, candidates=None, known=None):
             'candidate_insights': candidates or [], 'existing_topics': known or []}
     if phase == 'review':
         body['instruction'] = '检索支持/反例/情境，合并同主题候选；只保留有精确引用且不超出资料的发现。缺证据返回空列表。'
-    return [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': json.dumps(body, ensure_ascii=False)}]
+    prose = ('Write titles, observations, context, alternatives, questions and summaries in English.'
+             if scope.get('language') == 'en' else '标题、观察、情境、其他解释、问题和总结用简体中文。')
+    system = SYSTEM + '\n' + prose + ' evidence.quote 必须逐字保留原文，禁止翻译。保留原有字段名、枚举值和主题键。'
+    return [{'role': 'system', 'content': system}, {'role': 'user', 'content': json.dumps(body, ensure_ascii=False)}]

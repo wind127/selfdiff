@@ -39,7 +39,9 @@ def prepare_analysis(repo, scope):
     material = material_for(repo, scope)
     return {'message_count': len(material), 'batch_count': len(list(chunks(material))),
             'sources': sorted({m['source'] for m in material}), 'scope': scope,
-            'notice': '仅在启动后发送所选用户发言到配置的模型。批次是估算，费用由供应商决定。'}
+            'notice': '启动后，模型服务会收到所选发言、分析范围、来源、时间，以及资料空间、会话和消息的 ID。'
+                      '复核时还会发送候选发现和原文引用。未限定来源或日期时，可能一并发送既有主题键和审阅状态。'
+                      '费用由服务商决定。'}
 
 
 def _alive(repo, run):
@@ -86,6 +88,7 @@ def review_context(material, candidate):
 
 def execute_run(repo, rid, provider):
     run = get_run(repo, rid)
+    english = run['scope'].get('language') == 'en'
     if run['status'] != 'queued':
         return
     with repo.db.transaction() as c:
@@ -98,7 +101,7 @@ def execute_run(repo, rid, provider):
             right = material_for(repo, dict(scope, start=b['start'], end=b['end']))
             material = [dict(m, period='A') for m in left]+[dict(m, period='B') for m in right]
             if not left or not right:
-                _finish(repo, rid, 'insufficient', {'summary': '两个时期均需有带时间的用户材料。'})
+                _finish(repo, rid, 'insufficient', {'summary': 'Both periods need dated user messages.' if english else '两个时期均需有带时间的用户材料。'})
                 return
         else:
             material = material_for(repo, scope)
@@ -108,7 +111,7 @@ def execute_run(repo, rid, provider):
             restricted = run['mode'] == 'comparison' or any(scope.get(key) for key in ('source_ids', 'start', 'end'))
             known = [] if restricted else [dict(r) for r in c.execute('SELECT pattern_key,status FROM insights WHERE workspace_id=? AND invalidated=0 LIMIT 100', (run['workspace_id'],))]
         if not batches:
-            _finish(repo, rid, 'insufficient', {'summary': '所选范围内没有可分析的用户发言。'})
+            _finish(repo, rid, 'insufficient', {'summary': 'No eligible user messages in this selection.' if english else '所选范围内没有可分析的用户发言。'})
             return
         candidates, rejected, successes, failures, unreviewed = [], 0, 0, 0, 0
         allowed = {(m['id'], m['version']) for m in material}
@@ -195,15 +198,23 @@ def execute_run(repo, rid, provider):
         findings = [i for i in list_insights(repo, run['workspace_id']) if i['id'] in accepted_ids and i['run_id'] == rid]
         accepted = len(findings)
         status = 'partial' if (failures or unreviewed) and successes else ('failed' if failures else ('succeeded' if accepted else 'insufficient'))
-        summary = f'本次保存了 {accepted} 项可回查、待本人确认的发现。' if accepted else '本次没有通过证据与范围校验的新发现；不能据此判断你没有相关经历。'
-        if unreviewed:
-            summary += f' 还有 {unreviewed} 项候选未复核，请缩小范围后重试。'
+        if english:
+            summary = (f"Saved {accepted} cited finding{'s' if accepted != 1 else ''} for your review." if accepted
+                       else 'No new findings passed the evidence and scope checks. This does not rule out similar experiences.')
+            if unreviewed:
+                summary += f' Candidates awaiting review: {unreviewed}. Try a narrower selection.'
+            note = 'Review these findings against the source messages. They cover only the imported material.'
+        else:
+            summary = f'本次保存了 {accepted} 项可回查、待本人确认的发现。' if accepted else '本次没有通过证据与范围校验的新发现；不能据此判断你没有相关经历。'
+            if unreviewed:
+                summary += f' 还有 {unreviewed} 项候选未复核，请缩小范围后重试。'
+            note = '待本人确认；材料记录范围不等于现实全部经历。'
         _finish(repo, rid, status, {'accepted': accepted, 'insights': findings, 'summary': summary, 'classification': 'uncertain',
                                   'reviewed_candidates': reviewed_count, 'unreviewed_candidates': unreviewed,
-                                  'scope': scope, 'note': '待本人确认；材料记录范围不等于现实全部经历。'}, run['data_version'])
+                                  'scope': scope, 'note': note}, run['data_version'])
     except Exception:
         # Deliberately omit exception text: HTTP errors and malformed data may contain secrets.
-        _finish(repo, rid, 'failed', {'summary': '分析未完成；请检查模型配置并重试。'}, run['data_version'])
+        _finish(repo, rid, 'failed', {'summary': 'Analysis failed. Check the model settings and try again.' if english else '分析未完成；请检查模型配置并重试。'}, run['data_version'])
 
 
 def _finish(repo, rid, status, result, expected_version=None):

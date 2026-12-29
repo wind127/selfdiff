@@ -2,7 +2,7 @@ import os
 from urllib.parse import urlsplit
 from fastapi import APIRouter, Request
 from pydantic import Field
-from selfdiff.models import StrictModel, Scope
+from selfdiff.models import StrictModel, Scope, OutputLanguage
 from selfdiff.analysis.provider import Provider
 from selfdiff.analysis.pipeline import prepare_analysis, execute_run
 from selfdiff.analysis.jobs import create_run, get_run, cancel_run, list_runs
@@ -20,6 +20,7 @@ class SettingsBody(StrictModel):
 
 class AnalysisBody(StrictModel):
     scope: Scope
+    language: OutputLanguage = 'zh-CN'
     claim: str = Field(default='', max_length=1500)
     theme: str = Field(default='', max_length=500)
     period_a: dict | None = None
@@ -82,6 +83,9 @@ def start(request, body, mode):
         from selfdiff.demo import demo_run
         return {'id': demo_run(repo, dict(scope, claim=body.claim, theme=body.theme, period_a=body.period_a, period_b=body.period_b), mode)}
     provider = provider_for(request, scope['workspace_id'])
+    # The stored scope also keys extraction caches. Keep existing Chinese entries usable.
+    if body.language != 'zh-CN':
+        scope['language'] = body.language
     if mode == 'challenge':
         rid = challenge(repo, scope, body.claim)
     elif mode == 'comparison':

@@ -17,6 +17,8 @@
 
 ## 一键部署 Prompt
 
+**语言支持**　界面和合成示例使用简体中文。下方 v0.1.2 发布包使用中文分析和中文导出说明。需要英文输出时，请按[源码安装](#开发与验证)构建当前版本，再选择[分析与导出语言](#分析与导出语言)。
+
 复制给能使用终端的本机助手。导入和检索可离线完成，分析自己的会话需要兼容模型。
 
 ```text
@@ -43,7 +45,7 @@ python -m selfdiff.cli serve
 
 ### 个人档案部署
 
-1. 按[立即运行](#立即运行)复用独立环境和私有数据目录。一般使用发布包。需要 RecallNest 手选摘录时，按[源码安装](#开发与验证)构建。只导入本人指定的[记录](#来源支持范围)，不扫描历史目录。
+1. 按[立即运行](#立即运行)复用独立环境和私有数据目录。一般使用发布包。需要英文输出或 RecallNest 手选摘录时，按[源码安装](#开发与验证)构建。只导入本人指定的[记录](#来源支持范围)，不扫描历史目录。
 2. 在「导入我的会话」检查预览和日期，确认后保存。搜索一条获准发言，重启后核对仍能找到。没有指定文件时，打开个人导入页，提示选择并注明尚未导入。
 3. 分析前复用[模型设置](#用自己的会话)，只补缺失的地址、模型名和服务必需的密钥。密钥仅在本机进程环境设置，不发给助手。测试连接可能收费，分析会向所选服务发送范围内的发言。获得授权后测试连接、预览范围，再按确认的范围启动分析。
 4. 分别报告导入和分析状态、资料目录及重启命令。核对分析任务状态和覆盖范围，有发现时打开引用复查。缺配置或授权时注明待完成的步骤，保留可用的本机资料库。
@@ -59,19 +61,29 @@ python -m selfdiff.cli serve
 - **两个时期比较**：比较观点和选择，区分观点改变、情境补充、模型误解与来源用途变化。
 - **可控导出**：JSON、Markdown 完整档案；另行选择、编辑和确认后下载不附原话的 HTML 分享卡。
 
+## 分析与导出语言
+
+两个选项默认使用简体中文，分别作用于当前表单。
+
+- 在「个人档案」展开「选择分析范围」，将「分析语言」设为 English。「判断对照」和「时间比较」也有同一选项。提取和复核都会向模型明确请求英文输出，实际效果取决于模型。发起付费请求前请核对范围。
+- 在「个人档案」底部将「导出语言」设为 English，可让 Markdown 标题和 HTML 分享卡说明使用英文。导出在本机完成，保留已有发现、修订、原文引语、手写摘要和 JSON 数据。
+
 ## 用自己的会话
 
 真实资料的导入、搜索和管理不需要模型。分析需在“模型设置”填写兼容接口地址与模型名；需要密钥时，在启动服务的进程环境设置 `SELFDIFF_API_KEY`。支持云端 HTTPS 接口和本机 HTTP 接口（如本机模型提供的兼容服务）。供应商需支持 `/chat/completions` 和 JSON 对象输出。
 
 ```powershell
 # Windows PowerShell：密钥值由你自己填写，应用不持久化它
-$env:SELFDIFF_API_KEY = "你的供应商密钥"
+$secureKey = Read-Host 'API key' -AsSecureString
+Set-Item Env:SELFDIFF_API_KEY ([pscredential]::new('selfdiff', $secureKey).GetNetworkCredential().Password)
 python -m selfdiff.cli serve
 ```
 
-```sh
-# macOS / Linux
-export SELFDIFF_API_KEY="your-provider-key"
+```bash
+# Bash (macOS / Linux)
+read -r -s -p 'API key: ' SELFDIFF_API_KEY
+printf '\n'
+export SELFDIFF_API_KEY
 python -m selfdiff.cli serve
 ```
 
@@ -101,10 +113,13 @@ python -m selfdiff.cli serve
 
 以下功能使用当前源码及重新构建的界面。请在 RecallNest 用 `export-selfdiff` 选取发言。SelfDiff 的“会话资料”中选择“RecallNest 手选摘录 JSON”，核对消息数量与时间范围后确认。此入口不读目录、ZIP 或整库导出。也可以使用 CLI。
 
+先将导出的文件保存为当前目录的 `selection.json`。以下命令把资料库存入个人主目录下的 `SelfDiff` 文件夹。
+
 ```powershell
-python -m selfdiff.cli import --source recallnest --path 'D:\Private\selection.json' --data-dir 'D:\Private\SelfDiff'
-python -m selfdiff.cli import --source recallnest --path 'D:\Private\selection.json' --data-dir 'D:\Private\SelfDiff' --confirm
-python -m selfdiff.cli serve --data-dir 'D:\Private\SelfDiff'
+$workspace = Join-Path $HOME SelfDiff
+python -m selfdiff.cli import --source recallnest --path ./selection.json --data-dir $workspace
+python -m selfdiff.cli import --source recallnest --path ./selection.json --data-dir $workspace --confirm
+python -m selfdiff.cli serve --data-dir $workspace
 ```
 
 第一条命令只预览，不创建资料库。第二条确认写入，多个个人资料空间请加 `--workspace-id`。这一预览默认值仅适用于 `recallnest` 来源。重复导入相同记录会去重，再次选取部分消息不会移除以往摘录。来源冲突、同版本内容不一致或版本回退会撤销本批导入。更高版本替换当前引用后，旧证据支持的发现无法继续导出。
@@ -137,7 +152,7 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.lock
 python -m pip install --no-deps -e .
 npm --prefix web ci
-python scripts/build_release.py
+npm --prefix web run build
 python -m selfdiff.cli serve
 ```
 
