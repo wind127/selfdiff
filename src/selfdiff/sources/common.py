@@ -1,6 +1,23 @@
 from datetime import datetime, timezone
 import re
+from selfdiff.errors import AppError
 from selfdiff.models import MessageInput
+
+
+def source_id(*candidates):
+    """Keep explicit IDs, including zero. Null and blank fields behave like absent ones."""
+    for value in candidates:
+        if value is None or (isinstance(value, str) and not value.strip()):
+            continue
+        if type(value) not in (str, int):
+            raise AppError('format', '会话和消息标识必须是字符串或整数。')
+        return str(value)
+    raise AppError('format', '导出记录缺少会话标识，无法安全替换会话。')
+
+
+def add_message(by_id, msg):
+    if by_id.setdefault(msg.external_id, msg) != msg:
+        raise AppError('format', '同一会话中有内容不同的同标识消息，请检查消息标识或分开预览。')
 
 
 def timestamp(value):

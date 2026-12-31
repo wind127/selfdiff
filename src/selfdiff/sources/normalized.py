@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from selfdiff.models import ConversationInput, ParseResult
 from selfdiff.errors import AppError
-from .common import message
+from .common import message, source_id
 
 
 def parse(filename, text):
@@ -21,10 +21,10 @@ def parse(filename, text):
             for i in range(1, len(chunks)-1, 2)]}]
     result = ParseResult()
     for i, item in enumerate(items):
-        msgs = [message(m.get('id', j), m.get('role', 'unknown'), m.get('content', m.get('text', '')), m.get('timestamp'), m.get('parent_id')) for j, m in enumerate(item.get('messages', []))]
+        msgs = [message(source_id(m.get('id'), j), m.get('role', 'unknown'), m.get('content', m.get('text', '')), m.get('timestamp'), m.get('parent_id')) for j, m in enumerate(item.get('messages', []))]
         msgs = [m for m in msgs if m]
         if msgs:
-            result.conversations.append(ConversationInput(external_id=str(item.get('id', f'{Path(filename).stem}:{i}')), title=item.get('title') or Path(filename).stem, source='normalized', messages=msgs, branch_id=item.get('branch_id')))
+            result.conversations.append(ConversationInput(external_id=source_id(item.get('id'), f'{Path(filename).stem}:{i}'), title=item.get('title') or Path(filename).stem, source='normalized', messages=msgs, branch_id=item.get('branch_id')))
     if not result.conversations:
         result.warnings.append('未找到可识别的会话。')
     return result

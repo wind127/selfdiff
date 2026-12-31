@@ -100,9 +100,11 @@ python -m selfdiff.cli serve
 | Codex | 指定 JSONL 文件或目录 | 测试覆盖 session_meta、response_item 文本消息和事件记录；优先使用规范消息轨道 |
 | Claude Code | 指定项目 JSONL | user/assistant/message 与文本块；排除工具结果、元信息和压缩摘要 |
 | WorkBuddy | 指定 JSONL | type:message、role/content 或 message 内嵌结构；未知变体不猜测 |
-| ChatGPT | 官方 conversations.json / ZIP | 沿 current_node 的父链导入所选分支 |
-| Claude 网页 | 官方 conversations.json / ZIP | chat_messages、human/assistant、text/content 结构 |
+| ChatGPT | 官方 conversations.json / ZIP | 需有会话标识，沿 current_node 的完整父链导入所选分支 |
+| Claude 网页 | 官方 conversations.json / ZIP | 需有会话标识和 chat_messages，支持 human/assistant、text/content 结构 |
 | DeepSeek、豆包、千问办公及其他 | 标准 JSON、带 User:/Assistant: 标记的 Markdown/文本 | **通用导入，未实现云端账号全历史扫描** |
+
+当前源码版会把可选消息标识中的 null 或空白当作缺失值，按记录位置区分消息。请保留原有顺序，或提供稳定标识。一次预览中，同一消息出现不同版本会提示冲突。若旧版已将多条发言合并，可在新资料空间重新导入原文件，核对发言条数。原有历史不会自动改写。
 
 原生适配指测试覆盖的格式族，并非各客户端未来版本的兼容保证。没有角色边界的文本不会直接用于个人事实分析。请先用导入预览检查范围。参见[格式示例](docs/import-formats.md)。
 

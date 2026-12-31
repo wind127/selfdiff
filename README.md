@@ -100,9 +100,11 @@ python -m selfdiff.cli serve
 | Codex | JSONL `session_meta`/`response_item` text messages or event-only records |
 | Claude Code | JSONL user/assistant messages and text blocks (tool results excluded) |
 | WorkBuddy | JSONL `type:message` with `role`/`content` |
-| ChatGPT | Official `conversations.json`/ZIP following `current_node` |
-| Claude web | Official `conversations.json`/ZIP with `chat_messages` |
+| ChatGPT | Official `conversations.json`/ZIP with a conversation ID and a complete parent chain from `current_node` |
+| Claude web | Official `conversations.json`/ZIP with a conversation ID and `chat_messages` |
 | DeepSeek, Doubao, Qwen Office & others | Normalized JSON or explicit `User:`/`Assistant:` Markdown/text |
+
+In the current source build, optional message IDs that are null or blank use the same position fallback as missing IDs. Keep the file order stable or supply explicit IDs. Preview rejects conflicting versions of the same message in one import. If an older import merged several messages, reimport the original file into a new workspace to verify the count. Existing history stays intact.
 
 There is no browser credential extraction, whole-disk crawl or cloud-account history scanner. See [import formats](docs/import-formats.md).
 

@@ -9,6 +9,7 @@ import uuid
 import zipfile
 from selfdiff.errors import AppError
 from selfdiff.models import ConversationInput
+from .common import add_message
 from .registry import parse_bytes
 
 MAX_FILE = 50 * 1024 * 1024
@@ -44,6 +45,24 @@ def _linked(path):
     return stat.S_ISLNK(s.st_mode) or bool(getattr(s, 'st_file_attributes', 0) & 0x400)
 
 
+def _merge_conversations(conversations):
+    """One preview represents a single version of each message, even across ZIP members."""
+    grouped, messages = {}, {}
+    for item in conversations:
+        cid = item.external_id
+        if item.complete_snapshot and cid in grouped:
+            if grouped[cid] != item:
+                raise AppError('format', '同一会话有多个不同的完整快照，请分开预览。')
+            continue
+        by_id = messages.setdefault(cid, {})
+        for msg in item.messages:
+            add_message(by_id, msg)
+        grouped[cid] = item
+    for cid, item in grouped.items():
+        item.messages = list(messages[cid].values())
+    return list(grouped.values())
+
+
 def _collect(source, files):
     digest, conversations, warnings, total = sha256(), [], [], 0
     for index, (name, data) in enumerate(files):
@@ -55,7 +74,7 @@ def _collect(source, files):
         result = parse_bytes(source, name, data)
         conversations.extend(result.conversations)
         warnings.extend(result.warnings)
-    return ImportPreview(source, digest.hexdigest(), conversations, warnings)
+    return ImportPreview(source, digest.hexdigest(), _merge_conversations(conversations), warnings)
 
 
 def _zip_files(source, data):

@@ -3,6 +3,19 @@ import pytest
 from selfdiff.store.database import Database
 
 
+def test_initializer_closes_its_connection(tmp_path, monkeypatch):
+    # A sqlite3 context commits or rolls back but can still hold a Windows file handle.
+    connection = sqlite3.connect(tmp_path / 'local.db')
+    with monkeypatch.context() as context:
+        context.setattr(sqlite3, 'connect', lambda path: connection)
+        Database(tmp_path / 'local.db').initialize()
+    try:
+        with pytest.raises(sqlite3.ProgrammingError):
+            connection.execute('SELECT 1')
+    finally:
+        connection.close()
+
+
 def test_initialize_preserves_existing_data(tmp_path):
     db = Database(tmp_path / 'local.db')
     db.initialize()

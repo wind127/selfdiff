@@ -38,46 +38,57 @@ def new_demo(request: Request):
     return {'id': create_demo_workspace(request.app.state.repo)}
 
 
-def remember(request, wid, preview):
-    request.app.state.repo.workspace(wid)
-    previews = request.app.state.previews
-    if len(previews) >= 3:
-        del previews[next(iter(previews))]
-    previews[preview.preview_id] = (wid, preview)
-    return preview.public()
+def remember(request, wid, preview, generation):
+    state = request.app.state
+    summary = preview.public()
+    with state.repo.preview_lock:
+        if state.repo.preview_generations.get(wid, 0) != generation:
+            raise AppError('preview', '预览期间删除了会话，请重新选择资料。', 409)
+        if len(state.previews) >= 3:
+            del state.previews[next(iter(state.previews))]
+        state.previews[preview.preview_id] = (wid, preview)
+    return summary
 
 
-def require_personal(request, wid):
-    if request.app.state.repo.workspace(wid)['demo']:
+def start_preview(request, wid):
+    repo = request.app.state.repo
+    with repo.preview_lock:
+        generation = repo.preview_generations.get(wid, 0)
+    if repo.workspace(wid)['demo']:
         raise AppError('demo_isolation', '示例空间不接收个人资料，请返回开始页选择“导入我的会话”。', 409)
+    return generation
 
 
 @router.post('/imports/preview')
 async def upload(request: Request, workspace_id: str, source: str, filename: str):
-    require_personal(request, workspace_id)
+    generation = await asyncio.to_thread(start_preview, request, workspace_id)
     data = bytearray()
     async for part in request.stream():
         data.extend(part)
         if len(data) > MAX_FILE:
             raise AppError('limit', '单文件超过 50 MiB。', 413)
     preview = await asyncio.to_thread(preview_upload, source, Path(filename).name, bytes(data))
-    return remember(request, workspace_id, preview)
+    return await asyncio.to_thread(remember, request, workspace_id, preview, generation)
 
 
 @router.post('/imports/path-preview')
 def path_import(request: Request, body: PathBody):
-    require_personal(request, body.workspace_id)
-    return remember(request, body.workspace_id, preview_path(body.source, Path(body.path)))
+    generation = start_preview(request, body.workspace_id)
+    preview = preview_path(body.source, Path(body.path))
+    return remember(request, body.workspace_id, preview, generation)
 
 
 @router.post('/imports/{preview_id}/confirm')
 def confirm(request: Request, preview_id: str, body: WorkspaceRef):
-    item = request.app.state.previews.get(preview_id)
-    if not item or item[0] != body.workspace_id:
-        raise AppError('preview', '导入预览已过期或不属于当前资料空间。', 404)
-    result = request.app.state.repo.import_preview(body.workspace_id, item[1])
-    del request.app.state.previews[preview_id]
-    return result
+    state = request.app.state
+    # A preview can commit once. Deletion cannot interleave between checking it and writing.
+    with state.repo.preview_lock:
+        item = state.previews.get(preview_id)
+        if not item or item[0] != body.workspace_id:
+            raise AppError('preview', '导入预览已过期或不属于当前资料空间。', 404)
+        result = state.repo.import_preview(body.workspace_id, item[1])
+        del state.previews[preview_id]
+        return result
 
 
 @router.get('/conversations')
@@ -92,6 +103,13 @@ def messages(request: Request, workspace_id: str, query: str = '', conversation_
 
 @router.delete('/conversations/{cid}')
 def delete(request: Request, cid: str, workspace_id: str):
-    # Clear unconfirmed previews as they could otherwise reintroduce deleted text.
-    request.app.state.previews.clear()
-    return request.app.state.repo.delete_conversation(workspace_id, cid)
+    state = request.app.state
+    with state.repo.preview_lock:
+        result = state.repo.delete_conversation(workspace_id, cid)
+        # Invalidate both pending previews and files still being parsed in this workspace.
+        generations = state.repo.preview_generations
+        generations[workspace_id] = generations.get(workspace_id, 0) + 1
+        for pid, (wid, _) in list(state.previews.items()):
+            if wid == workspace_id:
+                del state.previews[pid]
+        return result

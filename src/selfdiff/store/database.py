@@ -1,4 +1,4 @@
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 import sqlite3
 
@@ -26,7 +26,7 @@ class Database:
 
     def initialize(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self.path) as conn:
+        with closing(sqlite3.connect(self.path)) as conn, conn:
             conn.execute('PRAGMA journal_mode=WAL')
             conn.executescript(Path(__file__).with_name('schema.sql').read_text(encoding='utf-8'))
             if 'active' not in {r[1] for r in conn.execute('PRAGMA table_info(messages)')}:

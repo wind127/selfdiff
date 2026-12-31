@@ -76,9 +76,11 @@ Import and search work offline. Analysis requires your own compatible model endp
 | Codex | JSONL session_meta/response_item text messages, or event-only records |
 | Claude Code | JSONL user/assistant messages and text blocks; tool results excluded |
 | WorkBuddy | JSONL type:message with role/content, directly or in message |
-| ChatGPT | Official conversations.json/ZIP, following current_node's selected branch |
-| Claude web | Official conversations.json/ZIP with chat_messages and human/assistant senders |
+| ChatGPT | Official conversations.json/ZIP with a conversation ID and a complete parent chain from current_node |
+| Claude web | Official conversations.json/ZIP with a conversation ID and chat_messages |
 | DeepSeek, Doubao, Qwen Office and others | Normalized JSON or explicit User:/Assistant: Markdown/text |
+
+Optional message IDs that are null or blank use the same position fallback as missing IDs. Keep the file order stable or supply explicit IDs. Preview rejects conflicting versions of the same message in one import. If an older import merged several messages, reimport the original file into a new workspace to verify the count. Existing history stays intact.
 
 These adapters target fixture-tested format families. There is no browser credential extraction, whole-disk crawl, or native cloud-account history scanner. Unknown formats produce warnings/errors rather than invented support.
 

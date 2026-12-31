@@ -2,6 +2,7 @@ import json
 import time
 import uuid
 from hashlib import sha256
+from threading import Lock
 from selfdiff.errors import AppError
 from selfdiff.sources.ingest import preview_path
 
@@ -29,6 +30,26 @@ def import_version(source, message, old, digest):
     return version
 
 
+def _message_states(conn, existing_cid, messages):
+    """Read just the requested IDs, in batches below SQLite's legacy parameter limit."""
+    if not existing_cid:
+        for message in messages:
+            yield message, None
+        return
+    for start in range(0, len(messages), 500):
+        batch = messages[start:start + 500]
+        placeholders = ','.join('?' for _ in batch)
+        rows = conn.execute(
+            'SELECT m.id,m.external_id,m.active,m.active_version,v.digest FROM messages m '
+            'JOIN message_versions v ON v.message_id=m.id AND v.version=m.active_version '
+            f'WHERE m.conversation_id=? AND m.external_id IN ({placeholders})',
+            (existing_cid, *(m.external_id for m in batch)),
+        )
+        by_id = {row['external_id']: row for row in rows}
+        for message in batch:
+            yield message, by_id.get(message.external_id)
+
+
 def validate_selection_origins(conn, wid, conversations):
     origins = {message.external_id: item.external_id for item in conversations for message in item.messages}
     if not origins:
@@ -47,6 +68,9 @@ def validate_selection_origins(conn, wid, conversations):
 class Repository:
     def __init__(self, database):
         self.db = database
+        # Serialize confirmation with deletion, leaving file parsing outside the lock.
+        self.preview_lock = Lock()
+        self.preview_generations = {}
 
     def create_workspace(self, name, demo=False):
         wid = uid()
@@ -78,22 +102,27 @@ class Repository:
             if preview.source == 'recallnest':
                 validate_selection_origins(c, wid, preview.conversations)
             for item in preview.conversations:
-                row = c.execute('SELECT id FROM conversations WHERE workspace_id=? AND source=? AND external_id=?', (wid, item.source, item.external_id)).fetchone()
+                row = c.execute('SELECT id,title,branch_id FROM conversations WHERE workspace_id=? AND source=? AND external_id=?', (wid, item.source, item.external_id)).fetchone()
                 cid = row['id'] if row else uid()
                 if not row:
                     c.execute('INSERT INTO conversations(id,workspace_id,source,external_id,title,branch_id) VALUES(?,?,?,?,?,?)', (cid, wid, item.source, item.external_id, item.title, item.branch_id))
                     summary['added_conversations'] += 1
-                if item.complete_snapshot:
-                    previous = {r['external_id'] for r in c.execute('SELECT external_id FROM messages WHERE conversation_id=? AND active=1', (cid,))}
-                    membership_changed |= previous != {m.external_id for m in item.messages}
-                    c.execute('UPDATE messages SET active=0 WHERE conversation_id=?', (cid,))
-                c.execute('UPDATE conversations SET title=?,branch_id=? WHERE id=?', (item.title, item.branch_id, cid))
-                for m in item.messages:
-                    old = c.execute('SELECT m.id,m.active_version,v.digest FROM messages m JOIN message_versions v ON v.message_id=m.id AND v.version=m.active_version WHERE m.conversation_id=? AND m.external_id=?', (cid, m.external_id)).fetchone()
+                elif row['title'] != item.title or row['branch_id'] != item.branch_id:
+                    c.execute('UPDATE conversations SET title=?,branch_id=? WHERE id=?', (item.title, item.branch_id, cid))
+                if row and item.complete_snapshot:
+                    incoming = {m.external_id for m in item.messages}
+                    active = c.execute('SELECT id,external_id FROM messages WHERE conversation_id=? AND active=1', (cid,))
+                    removed = [(r['id'],) for r in active if r['external_id'] not in incoming]
+                    if removed:
+                        c.executemany('UPDATE messages SET active=0 WHERE id=?', removed)
+                        membership_changed = True
+                for m, old in _message_states(c, cid if row else None, item.messages):
                     digest = sha256(encoded([m.text, m.role, m.content_kind, m.occurred_at]).encode()).hexdigest()
                     version = import_version(item.source, m, old, digest)
                     if version is None:
-                        c.execute('UPDATE messages SET active=1 WHERE id=?', (old['id'],))
+                        if not old['active']:
+                            c.execute('UPDATE messages SET active=1 WHERE id=?', (old['id'],))
+                            membership_changed = True
                         summary['unchanged_messages'] += 1
                         continue
                     mid = old['id'] if old else uid()
@@ -134,7 +163,8 @@ class Repository:
             if scope.get('source_ids'):
                 sql += ' AND c.source IN ('+','.join('?' for _ in scope['source_ids'])+')'
                 args.extend(scope['source_ids'])
-        sql += ' ORDER BY m.occurred_at,m.id LIMIT ? OFFSET ?'
+        # UUIDs are random. Use insertion order to break timestamp ties, including undated rows.
+        sql += ' ORDER BY m.occurred_at,m.rowid LIMIT ? OFFSET ?'
         args.extend([min(max(int(limit), 1), 100000), max(int(cursor), 0)])
         with self.db.transaction() as c:
             return [dict(r) for r in c.execute(sql, args)]

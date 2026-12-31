@@ -1,7 +1,7 @@
 import json
 from selfdiff.models import ConversationInput, ParseResult
 from selfdiff.errors import AppError
-from .common import message
+from .common import message, source_id
 
 
 def parse(source, filename, text):
@@ -16,7 +16,9 @@ def parse(source, filename, text):
             if not cursor:
                 continue
             chain = []
-            while cursor and cursor in mapping:
+            while cursor:
+                if cursor not in mapping:
+                    raise AppError('format', '所选会话分支不完整，请重新导出后再试。')
                 if cursor in visited:
                     raise AppError('format', '会话分支包含循环。')
                 visited.add(cursor)
@@ -31,9 +33,10 @@ def parse(source, filename, text):
                     msgs.append(msg)
         else:
             for i, m in enumerate(item.get('chat_messages', [])):
-                msg = message(m.get('uuid', i), m.get('sender'), m.get('text') or m.get('content'), m.get('created_at'))
+                msg = message(source_id(m.get('uuid'), i), m.get('sender'), m.get('text') or m.get('content'), m.get('created_at'))
                 if msg:
                     msgs.append(msg)
         if msgs:
-            conversations.append(ConversationInput(external_id=str(item.get('id') or item.get('uuid')), title=item.get('title') or item.get('name') or source, source=source, messages=msgs, complete_snapshot=True))
+            cid = source_id(item.get('id'), item.get('uuid'))
+            conversations.append(ConversationInput(external_id=cid, title=item.get('title') or item.get('name') or source, source=source, messages=msgs, complete_snapshot=True))
     return ParseResult(conversations=conversations, warnings=[] if conversations else ['未找到受支持的导出会话。'])
